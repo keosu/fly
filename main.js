@@ -1,5 +1,6 @@
+import { ambience } from './sound.js'
 import { createScene } from './scene.js'
-import { levels, types, newGame } from './levels.js'
+import { levels, types, newGame, arrows, checkpoint } from './levels.js'
 import { controller } from './remote.js'
 const el = (id) => document.getElementById(id)
 
@@ -17,6 +18,8 @@ let engine,
 let time = 0,
   phase = 1.08,
   needsDraw = true
+let engineSound, resume
+const isRide = () => level.kind === 'ride'
 const isRun = () => level.kind === 'run'
 const recordKey = () => (index === 0 ? 'neon-best' : 'neon-best-' + level.id)
 const sync = controller(
@@ -36,27 +39,29 @@ const cards = levels.map((entry, i) => {
 })
 function refresh() {
   best = Number(localStorage.getItem(recordKey())) || 0
-  el('number').textContent = 'WORLD ' + String(index + 1).padStart(2, '0') + ' / 09'
+  el('number').textContent = 'WORLD ' + String(index + 1).padStart(2, '0') + ' / ' + levels.length
   el('name').textContent = level.name
   el('view').setAttribute('aria-label', level.name + ' · ' + types[level.kind])
   el('mode').textContent =
     types[level.kind] + ' · ' + (tour ? (isRun() ? '无尽模式' : '漫游模式') : '关卡挑战') + ' ⇄'
-  el('label').textContent = isRun() ? '最佳距离' : '最佳穿环'
+  el('label').textContent = isRun() ? '最佳距离' : isRide() ? '最佳响应' : '最佳穿环'
   el('best').textContent = best
-  el('unit').textContent = isRun() ? 'M' : '/ 14'
+  el('unit').textContent = isRun() ? 'M' : '/ ' + level.total
   el('start').firstChild.textContent = tour
     ? isRun()
       ? '无尽奔跑'
       : '开始漫游'
     : isRun()
       ? '开始游戏'
-      : level.kind === 'sea'
-        ? '开始潜航'
-        : '开始飞行'
+      : isRide()
+        ? '出发'
+        : level.kind === 'sea'
+          ? '开始潜航'
+          : '开始飞行'
   const sea = level.kind === 'sea'
-  const up = isRun() ? '跳跃' : sea ? '上浮' : '爬升'
-  const down = isRun() ? '滑铲' : sea ? '下潜' : '下降'
-  const shift = isRun() ? '变道' : '横移'
+  const up = isRide() ? '抬头' : isRun() ? '跳跃' : sea ? '上浮' : '爬升'
+  const down = isRide() ? '低头' : isRun() ? '滑铲' : sea ? '下潜' : '下降'
+  const shift = isRide() ? '侧倾' : isRun() ? '变道' : '横移'
   document
     .querySelectorAll('.controls span')
     .forEach((s, i) => (s.lastChild.textContent = ' ' + [shift, up, down][i]))
@@ -105,9 +110,13 @@ function toggleMode() {
   refresh()
 }
 el('mode').onclick = toggleMode
+el('install-help').addEventListener('beforetoggle', (e) => {
+  if (e.newState === 'open' && state === 'run') setState('pause')
+})
 function audio() {
   if (!enabled || !window.AudioContext) return
   sound ??= new AudioContext()
+  engineSound ??= ambience(sound)
   if (sound.state === 'suspended') sound.resume().catch(() => {})
 }
 function ping(note, to, length, type = 'sine', volume = 0.082) {
@@ -135,6 +144,7 @@ el('audio').onclick = () => {
   localStorage.setItem('neon-muted', enabled ? '0' : '1')
   updateSound()
   audio()
+  engineSound?.(game, level.kind, state === 'run' && enabled)
   ping(560, 820, 0.19)
 }
 
@@ -145,34 +155,51 @@ const objective = () =>
       : '跑完 ' + level.length + ' 米'
     : tour
       ? '漫游 · ' + level.detail
-      : '穿越至少 7 个光环'
+      : isRide()
+        ? '按提示做对 ' + level.target + ' 次动作'
+        : '避开红色障碍 · 穿过 ' + level.target + ' 环'
 function hud() {
-  el('distance').textContent = Math.floor(game.distance)
+  el('distance').textContent = Math.floor(game.meters ?? game.distance)
   el('speed').textContent = Math.round(game.speed * 3.6) + ' KM/H'
-  el('count').textContent = game.energy + (isRun() ? '' : ' / 14')
+  el('count').textContent = game.energy + (isRun() ? '' : ' / ' + level.total)
   el('power').style.visibility = tour && !isRun() ? 'hidden' : 'visible'
   const progress = document.querySelector('#mission progress')
   progress.hidden = tour && isRun()
   progress.value = game.distance / level.length
-  const next = game.gates?.find((g) => !g.passed)
-  let arrows = ''
+  const next = !isRide() && game.next
+  const shield = el('shield')
+  shield.hidden = state !== 'run' || tour || !game.shield
+  if (!shield.hidden) shield.textContent = '护盾  ' + '▰'.repeat(game.shield) + '▱'.repeat(3 - game.shield)
+  const cue = el('cue')
+  cue.hidden = state !== 'run' || !game.cue
+  if (!cue.hidden) {
+    cue.textContent = game.cue.answered ? (game.cue.hit ? '✓' : '×') : arrows[game.cue.key]
+    cue.dataset.result = game.cue.answered ? (game.cue.hit ? 'good' : 'miss') : ''
+    cue.style.setProperty('--time', ((game.cue.at - game.elapsed) / 2.6) * 360 + 'deg')
+  }
+  let direction = ''
   if (next) {
     const dx = next.x - game.tx,
       dy = next.y - game.ty
-    arrows = (dx > 1 ? ' →' : dx < -1 ? ' ←' : '') + (dy > 1 ? ' ↑' : dy < -1 ? ' ↓' : '')
+    direction = (dx > 1 ? ' →' : dx < -1 ? ' ←' : '') + (dy > 1 ? ' ↑' : dy < -1 ? ' ↓' : '')
   }
-  document.querySelector('#mission span').textContent = level.name + ' · ' + objective() + arrows
+  document.querySelector('#mission span').textContent = level.name + ' · ' + objective() + direction
 }
 function setState(next) {
   const previous = state
   state = next
+  engineSound?.(game, level.kind, state === 'run' && enabled)
   document.body.dataset.state = state
   const over = state === 'over',
     pause = state === 'pause'
-  cleared = over && !game.reason && (isRun() || game.energy >= 7 || tour)
+  cleared = over && !game.reason && (isRun() || game.energy >= level.target || tour)
+  if (state !== 'run') {
+    el('cue').hidden = el('shield').hidden = true
+  }
+  if (over) resume = cleared ? null : checkpoint(game, level)
   el('cover').hidden = !over && !pause
   if (over || pause) {
-    const distance = Math.floor(game.distance)
+    const distance = Math.floor(game.meters ?? game.distance)
     const score = isRun() ? distance : game.energy
     if (over && score > best) {
       best = score
@@ -189,19 +216,27 @@ function setState(next) {
       ? objective()
       : cleared
         ? '下一站 · ' + levels[(index + 1) % levels.length].name
-        : game.reason || '穿越 7 个光环即可通关'
-    el('continue').querySelector('span').textContent = pause ? '继续游戏' : cleared ? '下一世界' : '再来一次'
-    el('retry').hidden = !cleared
+        : game.reason || objective()
+    el('continue').querySelector('span').textContent = pause
+      ? '继续游戏'
+      : cleared
+        ? '下一世界'
+        : resume
+          ? '从中点继续'
+          : '再来一次'
+    el('retry').hidden = !cleared && !resume
     if (over) cleared ? ping(510, 1560, 0.63, 'triangle') : ping(191, 30, 0.66, 'sawtooth', 0.15)
   } else if (next === 'run') {
     if (previous !== 'pause') {
-      game = newGame(level, tour)
+      game = resume || newGame(level, tour)
+      resume = null
       time = 0
       phase = 1.08
       hud()
     }
     ping(290, 990, 0.37, 'triangle')
   } else {
+    resume = null
     game = newGame(level, tour)
     phase = 1.08
     refresh()
@@ -210,7 +245,7 @@ function setState(next) {
   sync()
 }
 function input(key) {
-  if (busy || el('remote').open) return
+  if (busy || el('remote').open || el('install-help').open) return
   if (el('atlas').open) {
     if (key === 'action') el('atlas').close()
     else if (key === 'left' || key === 'right') {
@@ -226,25 +261,35 @@ function input(key) {
     if (key === 'right' || key === 'left') choose(index + (key === 'right' ? 1 : -1))
     else toggleMode()
   } else if (state === 'run') {
+    const respond = game.cue && !game.cue.answered
     game.input(key)
+    if (respond) {
+      ping(game.cue.hit ? 640 : 240, game.cue.hit ? 1450 : 80, 0.26)
+      return
+    }
     if (key === 'up') ping(250, 750, 0.28, 'triangle')
     else ping(185, 60, 0.19, 'triangle')
   } else if (key === 'down') setState('menu')
 }
-el('retry').onclick = () => setState('run')
-el('start').onclick =
-  el('continue').onclick =
-  el('stop').onclick =
-    () => {
-      audio()
-      input('action')
-    }
-el('back').onclick = () => setState('menu')
-el('full').hidden = !document.fullscreenEnabled
-el('full').onclick = async () => {
-  if (document.fullscreenElement) await document.exitFullscreen()
-  else await document.documentElement.requestFullscreen()
+el('retry').onclick = () => {
+  resume = null
+  setState('run')
 }
+function activate() {
+  audio()
+  input('action')
+}
+el('start').onclick = el('continue').onclick = activate
+// Some mobile browsers suppress click immediately after a swipe. Only
+// pause while running, so the compatibility click cannot resume play.
+function pauseActive() {
+  if (state === 'run') activate()
+}
+el('stop').onclick = pauseActive
+el('stop').onpointerup = (e) => {
+  if (e.pointerType === 'touch') pauseActive()
+}
+el('back').onclick = () => setState('menu')
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && state === 'run') setState('pause')
 })
@@ -262,14 +307,14 @@ const keymap = {
   KeyP: 'action',
 }
 document.addEventListener('keydown', (e) => {
-  if (el('remote').open || e.repeat) return
+  if (el('remote').open || el('install-help').open || e.repeat) return
   if (el('atlas').open) {
     const active = cards.indexOf(document.activeElement)
     const offsets = {
       ArrowLeft: -1,
       ArrowRight: 1,
-      ArrowUp: innerWidth <= 650 ? -2 : -3,
-      ArrowDown: innerWidth <= 650 ? 2 : 3,
+      ArrowUp: innerWidth <= 650 ? -2 : -4,
+      ArrowDown: innerWidth <= 650 ? 2 : 4,
     }
     if (Object.hasOwn(offsets, e.code)) {
       e.preventDefault()
@@ -323,7 +368,11 @@ async function main() {
     last = now
     if (state === 'menu' || state === 'run') time += dt
     if (state === 'run') {
-      const before = game.energy
+      const before = game.energy,
+        hits = game.hits,
+        prompted = game.cue,
+        shields = game.shield
+      engineSound?.(game, level.kind, enabled)
       for (let remaining = dt; remaining > 0; remaining -= 1 / 120) {
         game.step(Math.min(remaining, 1 / 120))
         if (game.reason || (!(tour && isRun()) && game.distance >= level.length)) {
@@ -331,7 +380,28 @@ async function main() {
           break
         }
       }
-      if (game.energy > before) ping(825, 1450, 0.16)
+      if (game.hits > hits) {
+        el('impact').animate([{ opacity: 0.96 }, { opacity: 0 }], 480)
+        navigator.vibrate?.(85)
+        game.impact = game.elapsed
+        ping(149, 26, 0.39, 'sawtooth', 0.12)
+      }
+      if (game.shield > shields) {
+        el('shield').animate([{ color: 'white', background: '#008155' }, { color: '#41f5ff' }], 800)
+        ping(470, 1740, 0.54, 'triangle')
+      }
+      if (prompted && !prompted.answered && !game.cue) ping(177, 82, 0.22)
+      if (!prompted && game.cue) ping(490, 720, 0.18)
+      if (game.energy > before) {
+        ping(825, 1450, 0.16)
+        el('power').animate(
+          [
+            { transform: 'scale(1.2)', color: '#ffe08d' },
+            { transform: 'scale(1)', color: '#fff' },
+          ],
+          220,
+        )
+      }
       phase += dt * (12.6 + game.speed * 0.23)
       hud()
     }

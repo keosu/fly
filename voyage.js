@@ -1,5 +1,7 @@
+import { disposeScene } from './environment.js'
+import { course, wake } from './effects.js'
 import * as T from 'three'
-import { halo, group, put, box, batch, finish } from './mesh.js'
+import { halo, group, put, box, batch, finish, texture } from './mesh.js'
 import { landscape, orbit } from './skies.js'
 import { ocean } from './ocean.js'
 
@@ -128,7 +130,115 @@ function vehicle(kind) {
     put(body, new T.TorusGeometry(r * 0.82, 0.039, 6, 24), cyan, x, y, z + 0.16)
     pod(x, y, z + 0.167, r * 0.58, r * 0.58, 0.035, sea ? black : 0xbaffff)
   }
+  for (const s of [-1, 1]) {
+    if (sea) {
+      for (let i = 0; i < 4; i++) box(body, black, 0.82 * s, -0.01, 0.56 + i * 0.105, 0.11, 0.16, 0.045)
+      put(body, new T.TorusGeometry(0.73, 0.052, 6, 28), ivory, 0, 0.04, 0.98)
+      box(body, black, 0.38 * s, 0.7, 0.42, 0.12, 0.18, 0.41)
+      box(body, cyan, 0.38 * s, 0.72, 0.634, 0.071, 0.05, 0.02)
+    } else {
+      for (let i = 0; i < 4; i++)
+        box(body, black, s * (0.84 + i * 0.096), 0.022, 0.23 + i * 0.052, 0.036, 0.044, 0.32)
+      box(body, 0xdbebff, s * 0.49, 0.25, 0.72, 0.115, 0.082, 0.36)
+      box(body, cyan, s * 0.49, 0.27, 0.76, 0.053, 0.06, 0.26)
+      put(body, new T.TorusGeometry(0.298, 0.028, 5, 20), ivory, s * 0.49, 0, 1.17)
+      box(body, 0xffaa5d, s * 0.91, 0.84, 1.48, 0.066, 0.052, 0.12)
+    }
+  }
+  for (const [x, y, z, r] of engines) {
+    for (let i = 0; i < 14; i++) {
+      const a = (i * Math.PI) / 7
+      const fin = box(
+        body,
+        i % 2 === 0 ? black : finish(0x647890, true),
+        x + Math.cos(a) * r * 0.998,
+        y + Math.sin(a) * r * 0.998,
+        z + 0.065,
+        r * 0.13,
+        r * 0.31,
+        0.245,
+        a,
+      )
+      fin.rotateY(0.118)
+    }
+    put(body, new T.TorusGeometry(r * 0.98, r * 0.056, 6, 32), ivory, x, y, z + 0.174)
+  }
+  if (sea) {
+    for (let j = 0; j < 18; j++) {
+      const a = (j * Math.PI) / 9
+      pod(0.743 * Math.sin(a), 0.03 + 0.74 * Math.cos(a), 1.026, 0.023, 0.023, 0.027, black)
+    }
+    for (const side of [-1, 1]) {
+      box(body, black, side * 0.95, 0.284, 0.31, 0.19, 0.29, 0.62)
+      box(body, ivory, side * 0.95, 0.46, 0.31, 0.26, 0.082, 0.72)
+      box(body, side === 1 ? 0x36ff98 : 0xff5049, side * 0.95, 0.45, 0.68, 0.19, 0.068, 0.07)
+    }
+  } else {
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 5; i++) {
+        box(body, black, side * 0.64, 0.316, 0.22 + i * 0.126, 0.134, 0.035, 0.044)
+      }
+      box(body, black, 0.28 * side, 0.22, 1.17, 0.075, 0.077, 0.45)
+      box(body, cyan, 0.27 * side, 0.265, 1.22, 0.052, 0.013, 0.19)
+    }
+  }
   batch(body)
+  for (const part of body.children) {
+    if (part.material.isMeshPhongMaterial) {
+      part.material = part.material.clone()
+      part.material.flatShading = false
+      part.material.shininess = 49
+      part.material.specular.setHex(0x688aa5)
+    }
+  }
+  if (sea) {
+    const rotors = group(body)
+    for (let j = 0; j < 6; j++) {
+      const a = (j * Math.PI) / 3
+      box(
+        rotors,
+        finish(0xb5c2ca, true),
+        0.155 * Math.sin(a),
+        0.155 * Math.cos(a),
+        0.011,
+        0.081,
+        0.28,
+        0.042,
+        -a + 0.32,
+      )
+    }
+    put(rotors, new T.SphereGeometry(0.103, 12, 8), gold, 0, 0, 0.043)
+    batch(rotors)
+    rotors.position.set(0, -0.01, 1.57)
+    body.userData.propeller = rotors
+  } else {
+    const decal = texture(512, 128, (c, w, h) => {
+      c.fillStyle = '#112539'
+      c.fillRect(0, 0, w, h)
+      c.fillStyle = '#f68a0d'
+      for (let i = 0; i < 4; i++) {
+        c.beginPath()
+        c.moveTo(i * 43, 127)
+        c.lineTo(i * 43 + 60, 0)
+        c.lineTo(i * 43 + 86, 0)
+        c.lineTo(i * 43 + 26, 127)
+        c.fill()
+      }
+      c.fillStyle = 'white'
+      c.font = 'bold 90px sans-serif'
+      c.fillText(kind === 'space' ? 'XR 09' : 'NR 03', 207, 97)
+    })
+    for (const side of [-1, 1]) {
+      put(
+        body,
+        new T.PlaneGeometry(0.76, 0.205).rotateX(-Math.PI / 2),
+        new T.MeshBasicMaterial({ map: decal }),
+        1.576 * side,
+        0.033,
+        0.546,
+      )
+    }
+  }
   for (const [x, y, z, r] of engines) halo(body, cyan, x, y, z + 0.24, r * 6, r * 6, sea ? 0.38 : 0.92)
   return body
 }
@@ -159,12 +269,6 @@ export async function prepare(level) {
   const { path } = stage
   const flyer = vehicle(level.kind)
   scene.add(flyer)
-  const gate = portal()
-  const gates = Array.from({ length: 14 }, () => {
-    const mesh = gate.clone()
-    scene.add(mesh)
-    return mesh
-  })
   const right = new T.Vector3(),
     up = new T.Vector3(),
     vertical = new T.Vector3(0, 1, 0)
@@ -175,24 +279,15 @@ export async function prepare(level) {
     up.crossVectors(right, dir).normalize()
     return { pos, dir }
   }
-  let lastGame
+  const drawCourse = course(scene, level.kind, portal(), path, frame)
+  const drawWake = wake(scene, flyer, sea)
   function draw(game, time, aspect) {
-    if (lastGame !== game) {
-      lastGame = game
-      gates.forEach((mesh, i) => {
-        const ring = game.gates[i]
-        if (!ring) {
-          mesh.visible = false
-          return
-        }
-        const { pos, dir } = frame(ring.progress)
-        mesh.position.copy(pos).addScaledVector(right, ring.x).addScaledVector(up, ring.y)
-        mesh.lookAt(dir.negate().add(mesh.position))
-      })
-    }
+    drawCourse(game, time)
+    drawWake(time, game)
+    if (sea) flyer.userData.propeller.rotation.z = time * 18
     const t = game.progress
     const { pos, dir } = frame(t)
-    const ahead = path.getTangentAt(Math.min(1, t + 0.023))
+    const ahead = path.getTangentAt(Math.min(1, t + 0.007))
     const bank = T.MathUtils.clamp(-ahead.dot(right) * 0.84, -0.45, 0.45)
     const turn = (game.tx - game.x) * 0.14
     const pitch = (game.ty - game.y) * 0.085
@@ -218,38 +313,23 @@ export async function prepare(level) {
         .addScaledVector(right, game.x * 0.49),
     )
     camera.rotateZ(bank * 0.27 - turn * 0.046)
+    if (game.impact && game.elapsed - game.impact < 0.46) {
+      const force = 0.46 + game.impact - game.elapsed
+      camera.rotateZ(Math.sin(time * 43) * force * 0.08)
+      camera.position.y += Math.sin(time * 65) * force * 0.54
+    }
     if (camera.aspect !== aspect) {
       camera.aspect = aspect
       camera.fov = portrait ? 77 : 61
       camera.updateProjectionMatrix()
     }
-    gates.forEach((mesh, i) => {
-      const ring = game.gates[i]
-      mesh.visible = !!ring && !ring.passed && ring.progress - t < 0.26
-      if (mesh.visible) mesh.children[1].rotation.y = time * 2.5
-    })
     stage.update(time, camera, flyer, t)
     return { scene, camera }
   }
   return {
     draw,
     dispose() {
-      const used = new Set()
-      function free(o) {
-        if (o && !used.has(o)) {
-          used.add(o)
-          o.dispose?.()
-        }
-      }
-      scene.traverse((o) => {
-        free(o.geometry)
-        for (const m of [o.material].flat())
-          if (m) {
-            for (const v of Object.values(m)) if (v?.isTexture) free(v)
-            free(m)
-          }
-      })
-      free(scene.background)
+      disposeScene(scene)
     },
   }
 }
