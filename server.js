@@ -22,6 +22,10 @@ const types = {
   js: 'text/javascript; charset=utf-8',
   css: 'text/css',
   webp: 'image/webp',
+  webmanifest: 'application/manifest+json',
+  png: 'image/png',
+  glb: 'model/gltf-binary',
+  wasm: 'application/wasm',
   svg: 'image/svg+xml',
   woff2: 'font/woff2',
 }

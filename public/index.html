@@ -6,6 +6,13 @@
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
+    <meta name="theme-color" content="#050c20" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="NEON RUSH" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <title>NEON RUSH · 星环疾驰</title>
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./style.css" />
@@ -44,6 +51,9 @@
         <strong id="distance">0</strong><em>M</em><small id="speed"></small>
       </div>
       <nav>
+        <button id="install" title="安装应用" aria-label="安装应用">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg><span>安装</span>
+        </button>
         <button id="worlds" title="选择世界" aria-label="选择世界">
           <svg viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="9.5" />
@@ -66,6 +76,7 @@
       </nav>
     </header>
     <aside class="running" id="power"><i></i><span id="count">0</span></aside>
+    <div id="shield" hidden></div>
     <div class="running" id="mission"><span></span><progress max="1" value="0"></progress></div>
     <main class="home">
       <section class="location">
@@ -115,7 +126,7 @@
         <svg><use href="#close" /></svg>
       </button>
       <small>WORLD SELECT</small>
-      <h2>选择世界</h2>
+      <h2>选择世界 <span id="duration">12 关 · 5 种玩法</span></h2>
       <div id="cards"></div>
       <footer>
         <span>方向键选择 · 回车确认</span><a href="./credits.html" target="_blank">场景来源 ↗</a>
@@ -133,8 +144,18 @@
       <button id="link" class="secondary" hidden>复制遥控链接</button>
       <button id="disconnect" class="secondary" hidden>断开遥控器</button>
     </dialog>
+    <dialog id="install-help">
+      <small>NEON RUSH</small>
+      <h2>安装与全屏</h2>
+      <p id="install-text"></p>
+      <p id="offline">首次打开时请保持联网，正在准备离线资源。</p>
+      <button id="close-help" class="secondary">知道了</button>
+    </dialog>
+    <div id="impact"></div>
+    <div id="cue" hidden></div>
     <div id="notice" hidden></div>
     <div id="loading"><img src="./mark.svg" alt="" />正在加载赛道</div>
+    <script type="module" src="./app.js"></script>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

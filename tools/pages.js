@@ -1,4 +1,5 @@
-import { copyFile, cp, readFile, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { readdir, copyFile, cp, readFile, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
@@ -52,4 +53,15 @@ await writeFile(
   ),
 )
 await writeFile(join(dist, '.nojekyll'), '')
-console.log('Static site ready in dist/')
+// The unshaded source maps are only needed by the offline asset pipeline.
+for (const id of ['alps', 'canyon', 'isle']) await rm(join(dist, id + '.webp'))
+const assets = (await readdir(dist)).filter((name) => !name.startsWith('.') && name !== 'sw.js').sort()
+const hash = createHash('sha256')
+for (const asset of assets) hash.update(asset).update(await readFile(join(dist, asset)))
+const sw = await readFile(join(root, 'tools', 'sw-template.js'), 'utf8')
+const version = hash.update(sw).digest('hex').slice(0, 16)
+await writeFile(
+  join(dist, 'sw.js'),
+  "const CACHE='" + version + "',ASSETS=" + JSON.stringify(assets) + '\n' + sw,
+)
+console.log('Static site ready in dist/', version)

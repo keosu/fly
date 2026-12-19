@@ -20,7 +20,7 @@ export async function createScene(canvas) {
   const updateWorld = world(scene),
     updateRunner = runner(scene),
     updateObjects = objects(scene)
-  const base = new T.WebGLRenderTarget(1, 1, { samples: 2 })
+  const base = new T.WebGLRenderTarget(1, 1, { samples: matchMedia('(pointer: coarse)').matches ? 0 : 2 })
   const glow = new T.WebGLRenderTarget(1, 1, { depthBuffer: false })
   const quadScene = new T.Scene(),
     ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
@@ -73,7 +73,11 @@ export async function createScene(canvas) {
     camera.updateProjectionMatrix()
     sky.repeat.x = Math.min(1, ratio / 2.4)
     sky.offset.x = (1 - sky.repeat.x) / 2
-    const density = Math.min(devicePixelRatio, 1.6, Math.sqrt(2400000 / (innerWidth * innerHeight)))
+    const density = Math.min(
+      devicePixelRatio,
+      1.6,
+      Math.sqrt((matchMedia('(pointer: coarse)').matches ? 1350000 : 2700000) / (innerWidth * innerHeight)),
+    )
     width = Math.floor(innerWidth * density)
     height = Math.floor(innerHeight * density)
     renderer.setSize(width, height, false)
@@ -90,7 +94,7 @@ export async function createScene(canvas) {
     const id = ++request
     let next
     if (level.kind !== 'run') {
-      const { prepare } = await import('./voyage.js')
+      const { prepare } = await (level.kind === 'ride' ? import('./coaster.js') : import('./voyage.js'))
       next = await prepare(level)
     } else if (level.id === 'tokyo' && !tokyo) {
       tokyo = await (await import('./tokyo.js')).tokyo(scene)

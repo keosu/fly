@@ -15,6 +15,9 @@ const preview = createServer(async (req, res) => {
       css: 'text/css',
       svg: 'image/svg+xml',
       wasm: 'application/wasm',
+      webmanifest: 'application/manifest+json',
+      png: 'image/png',
+      webp: 'image/webp',
     }
     res.writeHead(200, { 'Content-Type': mime[name.split('.').pop()] || 'application/octet-stream' })
     res.end(data)
@@ -76,6 +79,25 @@ try {
   await host.click('#connect')
   await host.click('#disconnect')
   await phone.waitForFunction(() => document.querySelector('#action').disabled)
+  await host.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 90000 })
+  const info = await host.evaluate(async () => {
+    const manifest = await (await fetch('./manifest.webmanifest')).json()
+    const keys = await caches.keys()
+    const active = await caches.open(keys.find((k) => k.startsWith('neon-rush-')))
+    return { display: manifest.display, count: (await active.keys()).length, icons: manifest.icons.length }
+  })
+  console.log(info)
+  assert.equal(info.display, 'fullscreen')
+  assert.ok(info.count > 70 && info.icons >= 3)
+  await host.context().setOffline(true)
+  for (const id of ['aurora', 'reef']) {
+    await host.goto(url + '?world=' + id + '&tour')
+    await host.waitForFunction(() => window.done)
+    assert.match(await host.textContent('#mode'), /漫游/)
+    await host.click('#start')
+    await host.waitForFunction(() => Number(document.querySelector('#distance').textContent) > 1)
+  }
+  console.log('PASS: offline launch from a deep link, coaster and submarine')
   assert.deepEqual(errors, [])
   console.log('PASS: Pages pairing, world selection, play, pause, return and disconnect')
 } finally {

@@ -5,3 +5,5 @@ tools/*.b3dm
 tools/*.fbx
 tools/*.npy
 dist/
+tools/cache/
+tools/__pycache__/

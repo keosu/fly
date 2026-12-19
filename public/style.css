@@ -423,8 +423,7 @@ select {
   }
 }
 @media (max-width: 850px) {
-  #connect span,
-  body[data-state='run'] #full {
+  #connect span {
     display: none;
   }
   #connect,
@@ -619,7 +618,7 @@ body:not([data-state='menu']) #worlds {
   background: #17607c;
 }
 #atlas {
-  width: min(948px, 94vw);
+  width: min(1120px, 94vw);
   max-height: 94dvh;
   text-align: left;
   padding: 27px 30px;
@@ -642,7 +641,7 @@ body:not([data-state='menu']) #worlds {
 }
 #cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 13px;
   margin: 20px 0;
 }
@@ -820,8 +819,8 @@ progress::-webkit-progress-value {
   }
 }
 @media (max-width: 370px) {
-  #full {
-    display: none;
+  #audio {
+    width: 30px;
   }
 }
 @media (max-height: 480px) {
@@ -834,4 +833,193 @@ progress::-webkit-progress-value {
     bottom: 3%;
     padding: 6px 11px;
   }
+}
+
+#duration {
+  font: 500 13px system-ui;
+  color: #9cc2dd;
+  margin-left: 10px;
+  letter-spacing: 1px;
+}
+body:not([data-state='menu']) #install,
+body[data-state='run'] #connect {
+  display: none;
+}
+#install {
+  width: auto;
+  padding: 0 16px;
+  font-size: 14px;
+}
+#offline {
+  color: var(--ice);
+  font-size: 13px;
+}
+#impact {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse, transparent 33%, #ff1d2aca);
+}
+#shield {
+  position: fixed;
+  top: calc(4.3vh + 97px + env(safe-area-inset-top));
+  left: var(--gutter);
+  color: var(--ice);
+  white-space: pre;
+  font: bold 14px system-ui;
+  letter-spacing: 2px;
+  background: #06142c99;
+  border-radius: 6px;
+  padding: 4px 8px;
+  pointer-events: none;
+}
+#cue {
+  position: fixed;
+  left: 50%;
+  top: 28%;
+  transform: translate(-50%, -50%);
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  background: conic-gradient(var(--ice) var(--time), #0004 0);
+  font: bold 48px/1 sans-serif;
+  box-shadow: 0 0 28px #16bceb62;
+  pointer-events: none;
+}
+#cue:before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #04132eeb;
+  z-index: -1;
+}
+#cue[data-result='miss'] {
+  color: #ff636a;
+}
+#cue[data-result='good'] {
+  color: #51ffdd;
+}
+#mission {
+  pointer-events: none;
+  bottom: max(5%, env(safe-area-inset-bottom));
+}
+:root {
+  --gutter: max(clamp(22px, 3.5vw, 74px), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+header {
+  top: max(clamp(20px, 4.3vh, 56px), env(safe-area-inset-top));
+}
+#power {
+  top: calc(max(4.3vh, env(safe-area-inset-top)) + 58px);
+}
+#atlas {
+  touch-action: pan-y;
+}
+@media (max-width: 1020px) {
+  #install span {
+    display: none;
+  }
+  #install {
+    width: 40px;
+    padding: 0;
+  }
+  #cards b {
+    font-size: 16px;
+  }
+  #cards em {
+    font-size: 11px;
+  }
+}
+@media (max-width: 650px) {
+  :root {
+    --gutter: max(15px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  #install {
+    width: 35px;
+  }
+  #power {
+    top: calc(max(20px, env(safe-area-inset-top)) + 46px);
+    font-size: 20px;
+  }
+  #shield {
+    top: calc(max(20px, env(safe-area-inset-top)) + 78px);
+    font-size: 12px;
+  }
+  .home section {
+    top: calc(max(20px, env(safe-area-inset-top)) + 63px);
+  }
+  #mission {
+    font-size: 12px;
+    letter-spacing: 0;
+    padding: 10px;
+  }
+  #cue {
+    width: 62px;
+    height: 62px;
+    font-size: 39px;
+  }
+  #duration {
+    font-size: 11px;
+  }
+}
+@media (max-width: 405px) {
+  h1 span {
+    display: none;
+  }
+  nav {
+    gap: 6px;
+  }
+}
+@media (max-height: 480px) {
+  header {
+    top: max(10px, env(safe-area-inset-top));
+  }
+  #power {
+    top: 56px;
+  }
+  #shield {
+    top: 88px;
+  }
+  #cue {
+    width: 54px;
+    height: 54px;
+    font-size: 32px;
+    top: 32%;
+  }
+  .launch {
+    bottom: max(4vh, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 360px) {
+  #meter {
+    left: 39%;
+  }
+  #meter strong {
+    font-size: 25px;
+  }
+  #meter small {
+    font-size: 13px;
+  }
+  #power {
+    font-size: 16px;
+  }
+  nav {
+    gap: 4px;
+  }
+}
+@media (min-width: 651px) and (max-width: 810px) {
+  #cards button {
+    padding: 10px;
+  }
+  #cards em {
+    letter-spacing: 0;
+  }
+}
+body[data-state='run'] #shade {
+  background: linear-gradient(#03081c88, transparent 21%, transparent 84%, #01051191);
 }

@@ -1,0 +1,41 @@
+{
+  "id": "./",
+  "name": "NEON RUSH · 星环疾驰",
+  "short_name": "NEON RUSH",
+  "lang": "zh-CN",
+  "start_url": "./?worlds",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "theme_color": "#050c20",
+  "background_color": "#050c20",
+  "description": "十二个 3D 世界，跑酷、飞行、潜航与翻环过山车",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "./maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

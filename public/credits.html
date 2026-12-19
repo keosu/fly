@@ -31,7 +31,7 @@
   <h2>赤岩峡谷 · 雪峰之巅 · 翡翠环礁</h2>
   <p>
     高程来自 <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> 的 Terrarium
-    数据，经过裁切、地形起伏增强和重新着色。画面颜色为模拟地貌。参见<a
+    数据，经过裁切、地形起伏增强、阴影计算和颜色调整。参见<a
       href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
       >来源说明</a
     >。
@@ -42,13 +42,53 @@
     European Union - EU-DEM layers. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric
     Administration.
   </p>
-  <h2>幽蓝沉船</h2>
+  <p>
+    地表影像来自 <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Sentinel-2 L2A COGs</a>，
+    经过重投影、拼接与调色。Contains modified Copernicus Sentinel data 2023, 2024, 2025. 波拉波拉岛拍摄于
+    2023-08-23，大峡谷拍摄于 2024-06-15，勃朗峰拍摄于 2025-05-30。
+    <a href="https://www.copernicus.eu/en/access-data/copyright-and-licences">Copernicus 使用许可</a>。
+  </p>
+  <h2>峡湾与极光轨道 · 天空、岩石和海床</h2>
+  <p>
+    天空全景和扫描素材来自 <a href="https://polyhaven.com/license">Poly Haven（CC0）</a>。 将 HDR 全景映射为
+    WebP，部分网格与材质重打包为 GLB，按场景调整光照与颜色。
+  </p>
+  <ul>
+    <li>
+      <a href="https://polyhaven.com/a/belfast_sunset_puresky">Belfast Sunset Pure Sky</a>、
+      <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky"
+        >Kloofendal 48d Partly Cloudy Pure Sky</a
+      >
+    </li>
+    <li>
+      <a href="https://polyhaven.com/a/rock_face_01">Rock Face 01</a>、
+      <a href="https://polyhaven.com/a/rock_face_02">Rock Face 02</a>、
+      <a href="https://polyhaven.com/a/rock_07">Rock 07</a>、
+      <a href="https://polyhaven.com/a/rock_moss_set_01">Rock Moss Set 01</a>
+    </li>
+    <li>
+      <a href="https://polyhaven.com/a/coral_ground_02">Coral Ground 02</a>、
+      <a href="https://polyhaven.com/a/coast_sand_01">Coast Sand 01</a>、
+      <a href="https://polyhaven.com/a/cliff_side">Cliff Side</a>、
+      <a href="https://polyhaven.com/a/aerial_rocks_02">Aerial Rocks 02</a>、
+      <a href="https://polyhaven.com/a/snow_02">Snow 02</a>
+    </li>
+  </ul>
+  <h2>珊瑚花园 · 幽蓝沉船</h2>
+  <p>
+    鱼群、珊瑚、海草、遗迹和部分海底道具来自
+    <a
+      href="https://github.com/WebGLSamples/WebGLSamples.github.io/tree/9e850daf93e3276c618ae4cda9daa38b1ff8d147/aquarium"
+      >WebGL Aquarium</a
+    >。 原始网格、贴图和法线转换为 aquarium.glb，重新布景并添加运动与水下光照。
+    <a href="./aquarium-LICENSE.txt">Google 授权及版权声明</a>。
+  </p>
   <p>
     来源为 Thousand Islands Shipwrecks / remillc 的
     <a href="https://github.com/thousand-islands-shipwrecks/robert-gaskin">Robert Gaskin Wreck</a>。从低面数
     FBX 中提取内外船体并量化、缩放和压缩，贴图转换为 WebP。改编的 wreck.gz、hull.webp 与 deck.webp 继续采用
     <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-    授权。珊瑚花园、生物群、水下光线和潜艇均由程序生成。
+    授权。水母、潜艇、折射光斑和航线由本项目生成。
   </p>
   <h2>近地轨道 · 土星之环</h2>
   <p>
@@ -56,10 +96,13 @@
     A、詹姆斯·韦布太空望远镜 B、卡西尼–惠更斯号 B 和 1999 RQ36
     小行星模型。已调整位置、材质与比例。地球和云层纹理由
     <a href="https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets">Three.js 示例资源</a
-    >转码。环带和星空为程序绘制。
+    >转码。环带为程序绘制。银河和星点由
+    <a href="https://svs.gsfc.nasa.gov/4851/">Deep Star Maps 2020</a> 的两张 4K EXR 影像合成， NASA's
+    Scientific Visualization Studio / Ernie Wright。
   </p>
   <p>
-    本地加载器来自 Three.js（MIT），网格解码使用 Google <a href="./draco-LICENSE.txt">Draco（Apache 2.0）</a>。
+    本地加载器来自 Three.js（MIT），网格解码使用 Google
+    <a href="./draco-LICENSE.txt">Draco（Apache 2.0）</a>。
   </p>
   <h2>东京暮光 · 新宿建筑</h2>
   <p>
