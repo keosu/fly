@@ -23,8 +23,8 @@ const track = (id, name, detail, offset) => ({
   total: 18,
 })
 export const levels = [
-  { id: 'orbit', name: '星环都市', kind: 'run', length: 400, detail: '霓虹高架' },
-  { id: 'tokyo', name: '东京暮光', kind: 'run', length: 600, detail: '新宿天际线' },
+  { id: 'shanghai', name: '上海夜航', kind: 'run', city: true, length: 400, detail: '陆家嘴 · 黄浦江' },
+  { id: 'shenzhen', name: '深圳光潮', kind: 'run', city: true, length: 600, detail: '福田中心区' },
   flight('canyon', '赤岩峡谷', 'air', 23, '科罗拉多河'),
   flight('reef', '珊瑚花园', 'sea', 5, '热带浅海'),
   flight('alps', '雪峰之巅', 'air', 25, '勃朗峰山群'),
@@ -35,6 +35,9 @@ export const levels = [
   track('ember', '熔金飞索', '落日峡湾 · 垂直环', 0),
   track('aurora', '极光回旋', '冰原夜幕 · 螺旋翻滚', 1),
   track('nova', '星核风暴', '轨道城 · 连续倒悬', 2),
+  { id: 'beijing', name: '北京金穹', kind: 'run', city: true, length: 520, detail: '国贸 · 中国尊' },
+  { id: 'orbit', name: '星环都市', kind: 'run', length: 400, detail: '霓虹高架' },
+  { id: 'tokyo', name: '东京暮光', kind: 'run', length: 600, detail: '新宿天际线' },
 ]
 export const types = { run: '跑酷', air: '飞行', sea: '潜航', space: '星际', ride: '过山车' }
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n))

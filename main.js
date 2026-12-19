@@ -21,7 +21,7 @@ let time = 0,
 let engineSound, resume
 const isRide = () => level.kind === 'ride'
 const isRun = () => level.kind === 'run'
-const recordKey = () => (index === 0 ? 'neon-best' : 'neon-best-' + level.id)
+const recordKey = () => (level.id === 'orbit' ? 'neon-best' : 'neon-best-' + level.id)
 const sync = controller(
   input,
   () => state,
@@ -41,6 +41,8 @@ function refresh() {
   best = Number(localStorage.getItem(recordKey())) || 0
   el('number').textContent = 'WORLD ' + String(index + 1).padStart(2, '0') + ' / ' + levels.length
   el('name').textContent = level.name
+  el('source').hidden = !level.city
+  el('source').textContent = '© OpenStreetMap 贡献者 · 实拍来源 ↗'
   el('view').setAttribute('aria-label', level.name + ' · ' + types[level.kind])
   el('mode').textContent =
     types[level.kind] + ' · ' + (tour ? (isRun() ? '无尽模式' : '漫游模式') : '关卡挑战') + ' ⇄'
@@ -310,11 +312,12 @@ document.addEventListener('keydown', (e) => {
   if (el('remote').open || el('install-help').open || e.repeat) return
   if (el('atlas').open) {
     const active = cards.indexOf(document.activeElement)
+    const columns = getComputedStyle(el('cards')).gridTemplateColumns.split(' ').length
     const offsets = {
       ArrowLeft: -1,
       ArrowRight: 1,
-      ArrowUp: innerWidth <= 650 ? -2 : -4,
-      ArrowDown: innerWidth <= 650 ? 2 : 4,
+      ArrowUp: -columns,
+      ArrowDown: columns,
     }
     if (Object.hasOwn(offsets, e.code)) {
       e.preventDefault()
@@ -354,7 +357,7 @@ async function main() {
   refresh()
   const launch = new URLSearchParams(location.search)
   const initial = levels.findIndex((item) => item.id === launch.get('world'))
-  if (initial >= 0) await choose(initial)
+  await choose(initial >= 0 ? initial : 0)
   if (launch.has('tour')) toggleMode()
   let last = performance.now()
 
@@ -407,7 +410,12 @@ async function main() {
     }
     if (needsDraw || state === 'menu' || state === 'run') {
       needsDraw = false
-      engine.draw(game, time, state === 'menu' ? 1.08 + Math.sin(time * 1.8) * 0.08 : phase, index === 1)
+      engine.draw(
+        game,
+        time,
+        state === 'menu' ? 1.08 + Math.sin(time * 1.8) * 0.08 : phase,
+        level.id === 'tokyo',
+      )
     }
     requestAnimationFrame(frame)
   }

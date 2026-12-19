@@ -1023,3 +1023,31 @@ header {
 body[data-state='run'] #shade {
   background: linear-gradient(#03081c88, transparent 21%, transparent 84%, #01051191);
 }
+@media (min-width: 960px) {
+  #cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #cards b {
+    font-size: 18px;
+  }
+  #cards button {
+    padding: 12px;
+  }
+  #cards em {
+    font-size: 12px;
+  }
+  #atlas {
+    width: min(1250px, 95vw);
+  }
+}
+@media (min-width: 651px) and (max-width: 959px) {
+  #cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-height: 480px) {
+  #source {
+    font-size: 10px;
+    bottom: -15px;
+  }
+}

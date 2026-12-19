@@ -87,24 +87,29 @@ export async function createScene(canvas) {
   }
   resize()
   window.addEventListener('resize', resize)
-  let tokyo, expedition
+  let tokyo, expedition, metro
   let request = 0
 
   async function select(level) {
     const id = ++request
-    let next
+    let next, district
     if (level.kind !== 'run') {
       const { prepare } = await (level.kind === 'ride' ? import('./coaster.js') : import('./voyage.js'))
       next = await prepare(level)
+    } else if (level.city) {
+      district = await (await import('./city.js')).city(scene, level.id)
     } else if (level.id === 'tokyo' && !tokyo) {
       tokyo = await (await import('./tokyo.js')).tokyo(scene)
     }
     if (request !== id) {
       next?.dispose()
+      district?.dispose()
       return
     }
     expedition?.dispose()
     expedition = next
+    metro?.dispose()
+    metro = district
   }
   function draw(race, time, phase, alternate) {
     if (expedition) {
@@ -122,7 +127,9 @@ export async function createScene(canvas) {
     }
     scene.fog.color.setHex(alternate ? 0xae557d : 0x344d9b)
     scene.background = alternate ? tokyo.sky : sky
-    updateWorld(race.distance, time, alternate)
+    scene.userData.bloom = 0.53
+    metro?.draw(race, time, camera.aspect)
+    updateWorld(race.distance, time, alternate || !!metro)
     updateRunner(race, phase)
     updateObjects(race, time)
     const portrait = camera.aspect < 1
