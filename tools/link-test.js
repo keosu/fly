@@ -5,7 +5,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:900}})
  const root='http://localhost:'+(process.env.PORT||4173)
  page.setDefaultTimeout(12000)
- for(const [query,name] of [['?world=canyon','赤岩峡谷'],['?world=wreck&tour','幽蓝沉船'],['?world=saturn&tour','土星之环'],['?worlds','星环都市']]){
+ for(const [query,name] of [['?world=canyon','赤岩峡谷'],['?world=wreck&tour','幽蓝沉船'],['?world=saturn&tour','土星之环'],['?worlds','上海夜航']]){
   await page.goto(root+query)
   await page.waitForFunction(()=>window.done)
   assert.equal(await page.textContent('#name'),name)

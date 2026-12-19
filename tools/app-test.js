@@ -15,7 +15,7 @@ try {
   page.on('pageerror', (e) => errors.push(e))
   await page.goto(root + '?worlds')
   await page.waitForSelector('#atlas[open]')
-  assert.equal(await page.locator('#cards button').count(), 12)
+  assert.equal(await page.locator('#cards button').count(), 15)
   await page.locator('#cards button').nth(10).tap()
   await page.waitForFunction(() => document.querySelector('#name').textContent === '极光回旋')
   await page.tap('#full')

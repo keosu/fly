@@ -69,7 +69,7 @@ try {
   )
   console.log(await phone.locator('p').textContent())
   await phone.tap('[data-key=right]')
-  await host.waitForFunction(() => document.querySelector('#name').textContent === '东京暮光')
+  await host.waitForFunction(() => document.querySelector('#name').textContent === '深圳光潮')
   await phone.tap('#action')
   await host.waitForFunction(() => document.body.dataset.state === 'run')
   await phone.tap('#action')
