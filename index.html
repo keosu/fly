@@ -1,0 +1,140 @@
+<!doctype html>
+<html data-pages lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>NEON RUSH · 星环疾驰</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./three.js" } }
+    </script>
+  </head>
+  <body data-state="menu">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="phone" viewBox="0 0 24 24">
+        <rect x="6" y="2" width="12" height="20" rx="2.2" />
+        <path d="M11 18.5h2" />
+      </symbol>
+      <symbol id="speaker" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-4v14l-5-4H3z" />
+        <path class="waves" d="M16 9a4.4 4.4 0 0 1 0 6m3-9a8.7 8.7 0 0 1 0 12" />
+        <path class="mute" d="m16 10 5 5m0-5-5 5" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></symbol>
+      <symbol id="cup" viewBox="0 0 24 24">
+        <path d="M6 3h12v5q0 8-6 8T6 8zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 4v5m-5 0h10" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.8" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="go" viewBox="0 0 32 24">
+        <path fill="currentColor" stroke="none" d="M2 2h8l8 10-8 10H2l8-10zM15 2h8l8 10-8 10h-8l8-10z" />
+      </symbol>
+    </svg>
+    <canvas id="view" aria-label="三维跑酷赛道"></canvas>
+    <div id="shade"></div>
+    <header>
+      <h1>
+        <img src="./mark.svg" alt="" /><span>NEON <b>RUSH</b></span>
+      </h1>
+      <div id="meter" class="running">
+        <strong id="distance">0</strong><em>M</em><small id="speed"></small>
+      </div>
+      <nav>
+        <button id="worlds" title="选择世界" aria-label="选择世界">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" />
+            <ellipse cx="12" cy="12" rx="4" ry="9.5" />
+            <path d="M3 12h18" /></svg
+          ><span>选择世界</span>
+        </button>
+        <button id="connect" title="手机遥控" aria-label="手机遥控">
+          <svg><use href="#phone" /></svg><span>手机遥控</span>
+        </button>
+        <button id="audio" title="音效" aria-label="音效">
+          <svg><use href="#speaker" /></svg>
+        </button>
+        <button id="full" title="全屏" aria-label="全屏">
+          <svg><use href="#expand" /></svg>
+        </button>
+        <button id="stop" class="running" title="暂停" aria-label="暂停">
+          <svg><use href="#pause" /></svg>
+        </button>
+      </nav>
+    </header>
+    <aside class="running" id="power"><i></i><span id="count">0</span></aside>
+    <div class="running" id="mission"><span></span><progress max="1" value="0"></progress></div>
+    <main class="home">
+      <section class="location">
+        <button id="mode">关卡挑战</button>
+        <button id="sector" title="下一世界" aria-label="下一世界">
+          <small id="number">SECTOR 01</small>
+          <span
+            ><b id="name">星环都市</b><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg
+          ></span>
+        </button>
+        <a id="source" href="./credits.html" target="_blank" hidden>© PLATEAU · libraz</a>
+      </section>
+      <div class="launch">
+        <button id="start" class="primary">
+          开始游戏 <svg><use href="#go" /></svg>
+        </button>
+        <div class="controls">
+          <span><kbd>←</kbd><kbd>→</kbd> 变道</span>
+          <span><kbd>↑</kbd> 跳跃</span>
+          <span><kbd>↓</kbd> 滑铲</span>
+        </div>
+        <div class="swipe">左右滑动变道 · 上滑跳跃 · 下滑滑铲</div>
+      </div>
+      <section class="record">
+        <small
+          ><svg><use href="#cup" /></svg><span id="label">最佳距离</span></small
+        ><strong id="best">0</strong><em id="unit">M</em>
+      </section>
+    </main>
+    <section id="cover" class="overlay" hidden>
+      <div class="panel">
+        <small id="tag"></small>
+        <h2 id="headline"></h2>
+        <div class="result">
+          <span><b id="score"></b> M</span><span><i></i><b id="gems"></b></span>
+        </div>
+        <p id="note"></p>
+        <button id="continue" class="primary">
+          <span></span><svg><use href="#go" /></svg>
+        </button>
+        <button id="retry" class="secondary" hidden>重新挑战</button>
+        <button id="back" class="secondary">返回首页</button>
+      </div>
+    </section>
+    <dialog id="atlas">
+      <button id="close-atlas" aria-label="关闭">
+        <svg><use href="#close" /></svg>
+      </button>
+      <small>WORLD SELECT</small>
+      <h2>选择世界</h2>
+      <div id="cards"></div>
+      <footer>
+        <span>方向键选择 · 回车确认</span><a href="./credits.html" target="_blank">场景来源 ↗</a>
+      </footer>
+    </dialog>
+    <dialog id="remote">
+      <button id="dismiss" aria-label="关闭">
+        <svg><use href="#close" /></svg>
+      </button>
+      <small>REMOTE CONTROL</small>
+      <h2>手机遥控</h2>
+      <p id="message">连接同一 Wi-Fi，用手机浏览器扫码</p>
+      <img id="qr" alt="遥控器二维码" hidden />
+      <select id="addresses" aria-label="本机网络地址" hidden></select>
+      <button id="link" class="secondary" hidden>复制遥控链接</button>
+      <button id="disconnect" class="secondary" hidden>断开遥控器</button>
+    </dialog>
+    <div id="notice" hidden></div>
+    <div id="loading"><img src="./mark.svg" alt="" />正在加载赛道</div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

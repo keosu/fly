@@ -1,0 +1,199 @@
+<!doctype html>
+<html data-pages lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>NEON RUSH · 遥控器</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <style>
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        height: 100dvh;
+        flex-direction: column;
+        gap: 12px;
+        background: radial-gradient(ellipse at 50% 50%, #122f51, #03091b);
+        padding: 14px;
+      }
+      h1 {
+        justify-content: center;
+        font-size: 21px;
+      }
+      p {
+        margin: 14px 0 0;
+        text-align: center;
+        color: var(--ice);
+      }
+      .pad {
+        display: grid;
+        grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+        gap: 9px;
+        width: min(95vw, 55dvh, 480px);
+        aspect-ratio: 1;
+      }
+      .pad button {
+        flex-direction: column;
+        gap: 6px;
+        border-radius: 18%;
+        background: #142b48;
+        border: 1px solid #477da7;
+        box-shadow: inset 0 -6px #071935;
+        font-size: 14px;
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .pad button:active,
+      .pad button.hit {
+        transform: scale(0.94);
+        box-shadow: 0 0 20px #0ef5;
+        background: #20628c;
+      }
+      button:disabled {
+        opacity: 0.4;
+      }
+      .pad svg {
+        width: 42%;
+        height: 42%;
+        color: var(--ice);
+      }
+      [data-key='up'] {
+        grid-area: 1/2;
+      }
+      [data-key='left'] {
+        grid-area: 2/1;
+      }
+      [data-key='right'] {
+        grid-area: 2/3;
+      }
+      [data-key='down'] {
+        grid-area: 3/2;
+      }
+      .pad img {
+        grid-area: 2/2;
+        place-self: center;
+        width: 56%;
+        opacity: 0.64;
+      }
+      #action {
+        min-width: min(80vw, 310px);
+      }
+      @media (orientation: landscape) {
+        body {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: 1fr 1fr;
+          justify-items: center;
+          gap: 0;
+        }
+        .pad {
+          grid-column: 2;
+          grid-row: 1/3;
+          width: min(47vw, 90dvh, 480px);
+        }
+        #action {
+          min-width: 37vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <h1>
+        <img src="./mark.svg" alt="" /><span>NEON <b>RUSH</b></span>
+      </h1>
+      <p role="status">正在连接…</p>
+    </div>
+    <div class="pad">
+      <button disabled data-key="up">
+        <svg viewBox="0 0 24 24"><path d="m4 13 8-8 8 8m-8-8v16" /></svg>跳跃
+      </button>
+      <button disabled data-key="left">
+        <svg viewBox="0 0 24 24"><path d="m12 4-8 8 8 8m-8-8h17" /></svg>向左
+      </button>
+      <img src="./mark.svg" alt="" />
+      <button disabled data-key="right">
+        <svg viewBox="0 0 24 24"><path d="m12 4 8 8-8 8m8-8H3" /></svg>向右
+      </button>
+      <button disabled data-key="down">
+        <svg viewBox="0 0 24 24"><path d="m4 12 8 8 8-8m-8 8V3" /></svg>滑铲
+      </button>
+    </div>
+    <button id="action" disabled class="primary" data-key="action">开始游戏</button>
+    <script type="module">
+      import { channel } from './channel.js'
+      const status = document.querySelector('p'),
+        buttons = document.querySelectorAll('button')
+      const labels = { menu: '开始游戏', run: '暂停游戏', pause: '继续游戏', over: '再来一次' }
+      let socket,
+        retry = true
+      function connect() {
+        socket = channel('pad')
+        socket.onopen = () => socket.send(JSON.stringify({ type: 'join', id: location.hash.slice(1) }))
+        socket.onmessage = (event) => {
+          const msg = JSON.parse(event.data)
+          if (msg.type === 'error') {
+            retry = false
+            status.textContent = msg.busy ? '已有遥控器连接' : '配对码已失效，请重新扫码'
+            socket.close()
+          }
+          if (msg.type === 'state') {
+            const { kind, name, next } = msg.info || {}
+            const menu = msg.state === 'menu',
+              run = msg.state === 'run'
+            document.querySelector('#action').textContent = next
+              ? '下一世界'
+              : msg.state === 'over' && !kind
+                ? '确认'
+                : labels[msg.state]
+            status.textContent = name ? '已连接 · ' + name : '遥控已连接'
+            const nav = menu
+              ? { up: '切换模式', down: '切换模式', left: '上一世界', right: '下一世界' }
+              : run
+                ? {
+                    up: kind === 'run' ? '跳跃' : kind === 'sea' ? '上浮' : '向上',
+                    down: kind === 'run' ? '滑铲' : kind === 'sea' ? '下潜' : '向下',
+                  }
+                : { down: '返回首页' }
+            buttons.forEach((b) => {
+              const k = b.dataset.key
+              b.disabled = !menu && !run && k !== 'action' && k !== 'down'
+              if (k !== 'action')
+                b.lastChild.textContent = nav[k] || { left: '向左', right: '向右', up: '向上' }[k]
+            })
+          }
+        }
+        socket.onclose = (e) => {
+          buttons.forEach((b) => (b.disabled = true))
+          if (e.code === 4000) {
+            retry = false
+            status.textContent = e.reason || '已断开，请重新扫码'
+          }
+          if (retry) {
+            status.textContent = '正在重新连接…'
+            setTimeout(connect, 1300)
+          }
+        }
+      }
+      connect()
+      function send(key) {
+        if (socket.readyState !== 1) return
+        socket.send(JSON.stringify({ key }))
+        navigator.vibrate?.(18)
+      }
+      buttons.forEach((b) => {
+        b.onpointerdown = (e) => {
+          if (!b.disabled && e.button === 0) send(b.dataset.key)
+        }
+        b.onclick = (e) => {
+          if (e.detail === 0) send(b.dataset.key)
+        }
+      })
+      window.addEventListener('contextmenu', (e) => e.preventDefault())
+    </script>
+  </body>
+</html>

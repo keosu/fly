@@ -1,0 +1,7 @@
+node_modules/
+tools/*.png
+tools/*.b3dm
+*.log
+tools/*.fbx
+tools/*.npy
+dist/
