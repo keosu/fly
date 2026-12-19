@@ -1,0 +1,30 @@
+{
+  "name": "fly",
+  "version": "1.0.0",
+  "description": "Neon Rush",
+  "scripts": {
+    "test": "node --test tools/game.test.js tools/levels.test.js",
+    "start": "node server.js",
+    "test:browser": "node tools/play.js",
+    "test:worlds": "node tools/worlds.js",
+    "test:mission": "node tools/mission.js",
+    "build": "node tools/pages.js",
+    "deploy": "npm run build && gh-pages -d dist -t",
+    "test:pages": "node tools/pages-test.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/exo-2": "^5.3.1",
+    "@fontsource/orbitron": "^5.3.1",
+    "peerjs": "^1.5.5",
+    "qrcode": "^1.5.4",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.180.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0",
+    "playwright-core": "^1.66.1"
+  },
+  "private": true
+}

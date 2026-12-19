@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NEON RUSH · 场景来源</title>
+  <style>
+    body {
+      max-width: 740px;
+      margin: 7vh auto;
+      background: #060f24;
+      color: #d3e2fa;
+      font: 16px/1.85 system-ui;
+      padding: 0 24px;
+    }
+    a,
+    h2 {
+      color: #44efff;
+    }
+    h1 {
+      color: white;
+    }
+    pre {
+      white-space: pre-wrap;
+      font-size: 13px;
+    }
+  </style>
+  <h1>NEON RUSH · 场景来源</h1>
+  <p>
+    本作将公开的地形、摄影测量模型和航天器模型放入原创航线。场景中的尺度、距离、天体位置、光照和生物布置均为游戏设计。
+  </p>
+  <h2>赤岩峡谷 · 雪峰之巅 · 翡翠环礁</h2>
+  <p>
+    高程来自 <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> 的 Terrarium
+    数据，经过裁切、地形起伏增强和重新着色。画面颜色为模拟地貌。参见<a
+      href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+      >来源说明</a
+    >。
+  </p>
+  <p>
+    United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S.
+    Geological Survey. Europe terrain data produced using Copernicus data and information funded by the
+    European Union - EU-DEM layers. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric
+    Administration.
+  </p>
+  <h2>幽蓝沉船</h2>
+  <p>
+    来源为 Thousand Islands Shipwrecks / remillc 的
+    <a href="https://github.com/thousand-islands-shipwrecks/robert-gaskin">Robert Gaskin Wreck</a>。从低面数
+    FBX 中提取内外船体并量化、缩放和压缩，贴图转换为 WebP。改编的 wreck.gz、hull.webp 与 deck.webp 继续采用
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+    授权。珊瑚花园、生物群、水下光线和潜艇均由程序生成。
+  </p>
+  <h2>近地轨道 · 土星之环</h2>
+  <p>
+    <a href="https://github.com/nasa/NASA-3D-Resources">NASA 3D Resources</a> 提供国际空间站 B、哈勃太空望远镜
+    A、詹姆斯·韦布太空望远镜 B、卡西尼–惠更斯号 B 和 1999 RQ36
+    小行星模型。已调整位置、材质与比例。地球和云层纹理由
+    <a href="https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets">Three.js 示例资源</a
+    >转码。环带和星空为程序绘制。
+  </p>
+  <p>
+    本地加载器来自 Three.js（MIT），网格解码使用 Google <a href="./draco-LICENSE.txt">Draco（Apache 2.0）</a>。
+  </p>
+  <h2>东京暮光 · 新宿建筑</h2>
+  <p>
+    本场景使用日本国土交通省 <a href="https://www.mlit.go.jp/plateau/">Project PLATEAU</a> 的东京都新宿区 2025
+    年三维城市模型。出典：国土交通省「3D都市モデル（Project PLATEAU）」を加工して作成。
+  </p>
+  <p>
+    从
+    <a
+      href="https://assets.cms.plateau.reearth.io/assets/00/bed0bd-f882-4cde-b942-21d0f8d2ddc2/13104_shinjuku-ku_pref_2025_citygml_1_op_bldg_3dtiles_13104_shinjuku-ku_lod2/tileset.json"
+      >LOD2 数据集</a
+    >的 data651 提取 12
+    栋建筑的网格与照片贴图，转换坐标、压缩顶点、调整比例与排列，并添加夜景灯光。建筑位置和赛道布局为游戏设计。参见
+    <a href="https://www.mlit.go.jp/plateau/site-policy/">PLATEAU 使用条款</a>和
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。
+  </p>
+  <h2>东京塔</h2>
+  <p>
+    钢架、观景台、天线等结构改编自 libraz 的
+    <a
+      href="https://github.com/libraz/tokyo-nightflight/blob/18a12aa47c36010ee6c3b4091ce59445e77b5af8/src/tokyo-tower.ts"
+      >Tokyo Night Flight</a
+    >，调整了材质、钢架粗细、灯光与位置。该项目也提供了上述建筑数据的索引。
+  </p>
+  <pre id="license"></pre>
+  <script>
+    fetch('./tower.js')
+      .then((r) => r.text())
+      .then((s) => (document.querySelector('pre').textContent = s.split('*/')[0].slice(2)))
+  </script>
+</html>
