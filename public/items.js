@@ -60,6 +60,13 @@ export function objects(scene) {
   const pool = {}
   for (const type of ['gem', 'high', 'low', 'wall'])
     pool[type] = { template: type === 'gem' ? gem() : barrier(type), list: [] }
+  const field = group(scene)
+  const band = new T.TorusGeometry(0.8, 0.019, 4, 44, 2.34)
+  for (const s of [-1, 1]) {
+    const loop = put(field, band, 0xffe581)
+    loop.rotation.z = (s * Math.PI) / 2
+  }
+  halo(field, 0xffc11a, 0, 0, 0, 3.2, 3.2, 0.64)
   const burst = group(scene)
   for (let i = 0; i < 15; i++) box(burst, i % 3 ? 0xffc629 : 0xffffff, 0, 0, 0, 0.035, 0.065, 0.045, i)
   let lastRace,
@@ -70,6 +77,12 @@ export function objects(scene) {
       lastRace = race
       lastEnergy = 0
       start = -1
+    }
+    field.visible = !!race.magnet
+    if (field.visible) {
+      field.position.set(race.x, race.y + (race.slide ? 0.53 : 1.02), 0)
+      field.rotation.set(1.05, time * 3.5, time * 5)
+      field.scale.setScalar((1.05 + 0.14 * Math.sin(time * 8)) * Math.min(1, race.magnet * 3))
     }
     for (const data of Object.values(pool)) data.used = 0
     for (const item of race.items) {
@@ -85,6 +98,11 @@ export function objects(scene) {
       o.position.set(item.lane * laneWidth, 0, race.distance - item.at)
       if (item.type === 'gem') {
         o.position.y = 0.965 + 0.039 * Math.sin(time * 2.9 + item.at * 0.32)
+        if (race.magnet > 0 && race.magnet * race.speed > -o.position.z - 0.8) {
+          const amount = T.MathUtils.smoothstep(o.position.z, -9, -0.75)
+          o.position.x += (race.x - o.position.x) * amount
+          o.position.y += amount * race.y + Math.sin(Math.PI * amount) * 0.88
+        }
         o.children[0].rotation.y = 0.49 * Math.sin(time * 2 + item.at * 0.13)
       }
     }

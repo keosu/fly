@@ -16,8 +16,37 @@ try {
   await page.goto(root + '?worlds')
   await page.waitForSelector('#atlas[open]')
   assert.equal(await page.locator('#cards button').count(), 15)
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [768, 1024],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const visible = await page.evaluate(() => {
+      const atlas = document.querySelector('#atlas')
+      const r = atlas.getBoundingClientRect()
+      return (
+        atlas.scrollHeight === atlas.clientHeight &&
+        atlas.scrollWidth === atlas.clientWidth &&
+        r.left >= 0 &&
+        r.top >= 0 &&
+        r.right <= innerWidth &&
+        r.bottom <= innerHeight &&
+        [...document.querySelectorAll('#cards button')].every((b) => {
+          const box = b.getBoundingClientRect()
+          return (
+            document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest('button') === b
+          )
+        })
+      )
+    })
+    assert.ok(visible, width + ' × ' + height)
+  }
+  await page.screenshot({ path: 'tools/atlas-turn.png' })
   await page.locator('#cards button').nth(10).tap()
   await page.waitForFunction(() => document.querySelector('#name').textContent === '极光回旋')
+  await page.screenshot({ path: 'tools/home-turn.png' })
   await page.tap('#full')
   await page.waitForFunction(() => document.fullscreenElement || document.getElementById('install-help').open)
   if (await page.evaluate(() => !!document.fullscreenElement)) {
@@ -33,13 +62,14 @@ try {
   const send = (type, x, y) =>
     touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
   await send('touchStart', 180, 450)
-  await send('touchMove', 180 + x, 450 + y)
+  await send('touchMove', 180 - y, 450 + x)
   await send('touchEnd')
   await page.waitForFunction(() => document.getElementById('count').textContent === '1 / 18')
   await touch.detach()
   await page.waitForTimeout(160)
   await page.tap('#stop')
   await page.waitForSelector('[data-state="pause"]', { state: 'attached', timeout: 3000 })
+  await page.screenshot({ path: 'tools/pause-turn.png' })
   await page.tap('#back', { timeout: 3000 })
   await page.setViewportSize({ width: 844, height: 390 })
   await page.tap('#worlds')

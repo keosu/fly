@@ -15,7 +15,13 @@ try {
   })
   for (const p of [host, mobile]) {
     p.setDefaultTimeout(17000)
-    p.on('pageerror', (e) => errors.push(e))
+    p.on('pageerror', (e) => {
+      console.error(e)
+      errors.push(e)
+    })
+    p.on('console', (m) => {
+      if (m.type() === 'error') console.error(m.text().slice(0, 800))
+    })
   }
   await host.goto(url)
   await host.waitForFunction(() => window.done)
@@ -35,12 +41,16 @@ try {
   await mobile.waitForSelector('#action:enabled')
   await mobile.tap('#tilt')
   await mobile.waitForFunction(() => document.querySelector('#hint').textContent.includes('未获'))
-  const orient = (beta, gamma) =>
+  const orient = (beta, gamma, duration = 175) =>
     mobile.evaluate(
-      ([beta, gamma]) => {
-        window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta, gamma, alpha: 0 }))
+      async ([beta, gamma, duration]) => {
+        const start = performance.now()
+        do {
+          window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta, gamma, alpha: 0 }))
+          await new Promise((r) => setTimeout(r, 16))
+        } while (performance.now() - start < duration)
       },
-      [beta, gamma],
+      [beta, gamma, duration],
     )
   const touch = await mobile.context().newCDPSession(mobile)
   const swipe = async (key, dx, dy) => {
@@ -55,54 +65,55 @@ try {
       await touch.send('Input.dispatchTouchEvent', { type, touchPoints: points })
     }
   }
-  await swipe('[data-key=left]', 74, 0)
+  await swipe('[data-key=left]', 0, 74)
   await host.waitForFunction(() => document.querySelector('#name').textContent === '深圳光潮')
   await mobile.waitForTimeout(330)
   assert.equal(await host.textContent('#name'), '深圳光潮')
   await mobile.setViewportSize({ width: 844, height: 390 })
+  await mobile.waitForFunction(
+    () => innerWidth > innerHeight && getComputedStyle(document.body).transform === 'none',
+  )
+  await mobile.waitForTimeout(160)
   await swipe('.pad', 77, 0)
   await host.waitForFunction(() => document.querySelector('#name').textContent === '赤岩峡谷')
   await touch.detach()
   await mobile.evaluate(() => (window.grant = true))
   await mobile.tap('#tilt')
-  await mobile.waitForTimeout(600)
-  await orient(0, 0)
-  console.log(await mobile.textContent('#hint'))
-  await mobile.waitForFunction(() => document.querySelector('#hint').textContent.includes('回正'))
-  await orient(-27, 0)
-  await orient(0, 0)
-  await mobile.waitForTimeout(300)
+  await mobile.waitForTimeout(220)
+  await orient(0, 0, 510)
+  const phase = () => mobile.getAttribute('#gauge', 'data-phase')
+  assert.equal(await phase(), 'ready')
+  await orient(-40, 0)
+  await orient(0, 0, 270)
   assert.equal(await host.textContent('#name'), '赤岩峡谷')
   await mobile.tap('#action')
   await host.waitForFunction(() => document.body.dataset.state === 'run')
   await mobile.waitForFunction(() => document.querySelector('#action').textContent === '暂停游戏')
+  await orient(22, 0)
+  assert.equal(await phase(), 'ready')
+  await orient(40, 0)
+  await mobile.waitForSelector('[data-key=left].target', { timeout: 1400 })
   await mobile.screenshot({ path: 'tools/pad-wide.png' })
-  await orient(26, 0)
-  await host.waitForFunction(() => document.querySelector('#mission span').textContent.includes('←'), null, {
-    timeout: 1600,
-  })
-  await orient(0, 0)
-  await mobile.waitForTimeout(270)
-  await orient(-26, 0)
-  await host.waitForFunction(() => !document.querySelector('#mission span').textContent.includes('←'), null, {
-    timeout: 1200,
-  })
-  await orient(0, 0)
-  await mobile.waitForTimeout(270)
-  await orient(0, 27)
-  await host.waitForFunction(() => document.querySelector('#mission span').textContent.includes('↓'), null, {
-    timeout: 1300,
-  })
-  await orient(0, 0)
-  await mobile.waitForTimeout(270)
-  await orient(0, -27)
-  await host.waitForFunction(() => !document.querySelector('#mission span').textContent.includes('↓'), null, {
-    timeout: 1300,
-  })
+  await orient(-42, 0)
+  assert.equal(await phase(), 'return')
+  assert.match(await host.textContent('#mission span'), /←/)
+  await orient(0, 0, 275)
+  assert.equal(await phase(), 'ready')
+  await orient(-40, 0)
+  await mobile.waitForSelector('[data-key=left].target', { state: 'detached', timeout: 1500 })
+  await orient(0, 0, 270)
+  await orient(0, 40)
+  await mobile.waitForSelector('[data-key=down].target', { timeout: 1500 })
+  await orient(0, 0, 270)
+  await orient(0, -40)
+  await mobile.waitForSelector('[data-key=down].target', { state: 'detached', timeout: 1500 })
   await mobile.tap('#zero')
-  await mobile.waitForTimeout(600)
-  await orient(25, -14)
-  assert.match(await mobile.textContent('#hint'), /回正/)
+  await mobile.waitForTimeout(220)
+  await orient(25, -14, 510)
+  assert.equal(await phase(), 'ready')
+  await mobile.tap('#sensitivity')
+  assert.match(await mobile.textContent('#sensitivity'), /38°/)
+  assert.equal(await phase(), 'calibrate')
   await mobile.tap('#tilt')
   assert.equal(await mobile.getAttribute('#tilt', 'aria-pressed'), 'false')
   await mobile.tap('#action')
@@ -115,9 +126,12 @@ try {
     [768, 1024],
   ]) {
     await mobile.setViewportSize({ width, height })
+    if (width === 320) await mobile.screenshot({ path: 'tools/pad-turn.png' })
     const ok = await mobile.evaluate(() =>
       [...document.querySelectorAll('button,#hint')].every((el) => {
         const r = el.getBoundingClientRect()
+        if (el.id === 'action' && (innerWidth < innerHeight ? r.width > r.height : r.width < r.height))
+          return false
         return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1
       }),
     )

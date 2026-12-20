@@ -84,9 +84,15 @@ try {
     const manifest = await (await fetch('./manifest.webmanifest')).json()
     const keys = await caches.keys()
     const active = await caches.open(keys.find((k) => k.startsWith('neon-rush-')))
-    return { display: manifest.display, count: (await active.keys()).length, icons: manifest.icons.length }
+    return {
+      orientation: manifest.orientation,
+      display: manifest.display,
+      count: (await active.keys()).length,
+      icons: manifest.icons.length,
+    }
   })
   console.log(info)
+  assert.equal(info.orientation, 'landscape')
   assert.equal(info.display, 'fullscreen')
   assert.ok(info.count > 70 && info.icons >= 3)
   await host.context().setOffline(true)

@@ -52,9 +52,27 @@ function obstacle(kind) {
 // Only the nearest rows need render objects. Their collision coordinates are shared with Voyage.
 export function course(scene, kind, portal, path, frame) {
   const danger = obstacle(kind)
+  // Let a successful gate expand into sparks in its original world-space
+  // plane. Keeping the burst separate lets the four pooled gates move on.
+  const flash = group(scene)
+  const band = new T.TorusGeometry(2.12, 0.035, 5, 60)
+  const shine = new T.MeshBasicMaterial({
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  })
+  put(flash, band, shine)
+  for (let i = 0; i < 32; i++) {
+    const a = (i * Math.PI) / 16,
+      r = 2.52 + (i % 3) * 0.25
+    box(flash, shine, r * Math.cos(a), r * Math.sin(a), 0, 0.28 + 0.23 * (i % 2), 0.056, 0.075, a)
+  }
+  batch(flash)
+  let lastGate, passedAt
   const rows = Array.from({ length: 4 }, () => {
     const root = group(scene)
     const gate = portal.clone()
+    gate.children[2].material = gate.children[2].material.clone()
     root.add(gate)
     const hazards = Array.from({ length: 5 }, () => {
       const o = danger.clone()
@@ -64,6 +82,25 @@ export function course(scene, kind, portal, path, frame) {
     return { root, gate, hazards }
   })
   return (game, time) => {
+    const passed = game.gates[game.cursor - 1]
+    if (passed !== lastGate) {
+      lastGate = passed
+      passedAt = game.elapsed
+      if (passed?.hit) {
+        const { pos, dir } = frame(passed.progress)
+        flash.position.copy(pos)
+        flash.lookAt(pos.clone().sub(dir))
+        flash.translateX(passed.x)
+        flash.translateY(passed.y)
+        shine.color.setHex(game.streak % 5 === 0 ? 0xffc74d : 0x5affdc)
+      }
+    }
+    const f = (game.elapsed - passedAt) / 0.46
+    flash.visible = !!passed?.hit && f >= 0 && f < 1
+    if (flash.visible) {
+      flash.scale.setScalar(1 + f * 1.47)
+      shine.opacity = (1 - f) ** 2
+    }
     rows.forEach((row, i) => {
       const data = game.gates[game.cursor + i]
       const { root, gate, hazards } = row
@@ -76,7 +113,9 @@ export function course(scene, kind, portal, path, frame) {
         gate.position.set(data.x, data.y, 0)
         row.data = data
       }
+      gate.children[0].rotation.z = time * (kind === 'sea' ? -0.21 : 0.32)
       gate.children[1].rotation.y = time * 2.5
+      gate.children[2].material.opacity = i === 0 ? 0.86 + 0.14 * Math.cos(time * 6) : 0.52
       hazards.forEach((o, j) => {
         const hazard = data.hazards[j]
         o.visible = !!hazard

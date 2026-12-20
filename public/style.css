@@ -9,7 +9,7 @@
 :root {
   color-scheme: dark;
   --ice: #41f5ff;
-  --gutter: clamp(22px, 3.5vw, 74px);
+  --gutter: clamp(22px, 3.5dvmax, 74px);
   font-family: 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
 }
 * {
@@ -95,7 +95,7 @@ svg {
 }
 header {
   position: fixed;
-  top: clamp(20px, 4.3vh, 56px);
+  top: clamp(20px, 4.3dvmin, 56px);
   left: var(--gutter);
   right: var(--gutter);
   display: flex;
@@ -107,7 +107,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 12px;
-  font: normal clamp(23px, 2.15vw, 42px) / 1 Orbitron;
+  font: normal clamp(23px, 2.15dvmax, 42px) / 1 Orbitron;
   letter-spacing: -0.045em;
   filter: drop-shadow(0 4px 12px #040d2e);
 }
@@ -160,7 +160,7 @@ nav button:hover,
 }
 .home section {
   position: fixed;
-  bottom: 6vh;
+  bottom: 6dvmin;
   text-shadow: 0 2px 12px #000925;
 }
 small {
@@ -186,7 +186,7 @@ small {
   box-shadow: 0 0 12px #37daff99;
 }
 h2 {
-  font-size: clamp(26px, 2.2vw, 42px);
+  font-size: clamp(26px, 2.2dvmax, 42px);
   letter-spacing: 0.1em;
   margin: 8px 0 0;
   font-weight: 900;
@@ -207,7 +207,7 @@ h2 {
 }
 strong,
 .result b {
-  font: normal clamp(34px, 3.25vw, 56px) / 1.12 Exo;
+  font: normal clamp(34px, 3.25dvmax, 56px) / 1.12 Exo;
   letter-spacing: 0.02em;
 }
 em {
@@ -217,7 +217,7 @@ em {
 }
 .launch {
   position: fixed;
-  bottom: 5.4vh;
+  bottom: 5.4dvmin;
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
@@ -227,10 +227,10 @@ em {
   position: relative;
   background: linear-gradient(115deg, #9effff 0%, #25f6ff 42%, #00ccff);
   color: #031933;
-  font-size: clamp(21px, 2.65vh, 30px);
+  font-size: clamp(21px, 2.65dvmin, 30px);
   font-weight: 900;
-  min-width: clamp(248px, 22vw, 348px);
-  height: clamp(56px, 7.4vh, 84px);
+  min-width: clamp(248px, 22dvmax, 348px);
+  height: clamp(56px, 7.4dvmin, 84px);
   letter-spacing: 0.19em;
   padding-left: 18px;
   gap: 15px;
@@ -277,7 +277,7 @@ em {
   gap: 24px;
   font-size: 14px;
   font-weight: 500;
-  margin-top: clamp(15px, 2.6vh, 28px);
+  margin-top: clamp(15px, 2.6dvmin, 28px);
   color: #dae6ff;
 }
 .controls span {
@@ -324,7 +324,7 @@ body[data-state='run'] .running {
 }
 #power {
   position: fixed;
-  top: calc(4.3vh + 58px);
+  top: calc(4.3dvmin + 58px);
   left: var(--gutter);
   align-items: center;
   gap: 11px;
@@ -351,7 +351,7 @@ dialog {
   padding: 40px 26px 30px;
   text-align: center;
   border-radius: 18px;
-  width: min(420px, 92vw);
+  width: min(420px, 92dvmax);
   box-shadow: 0 24px 90px #0008;
 }
 .panel h2,
@@ -406,7 +406,7 @@ p {
 #qr {
   display: block;
   margin: auto;
-  width: min(235px, 54vw, 38vh);
+  width: min(235px, 54dvmax, 38dvmin);
   border-radius: 8px;
 }
 select {
@@ -422,7 +422,7 @@ select {
     display: block !important;
   }
 }
-@media (max-width: 850px) {
+@media (max-width: 850px) and (max-height: 850px) {
   #connect span {
     display: none;
   }
@@ -444,7 +444,7 @@ select {
     font-size: 11px;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 650px) and (max-height: 650px) {
   :root {
     --gutter: 15px;
   }
@@ -469,7 +469,7 @@ select {
   }
   .location,
   .record {
-    max-width: 48vw;
+    max-width: 48dvmax;
   }
   .record small,
   .location small {
@@ -487,7 +487,7 @@ select {
     font-size: 17px;
   }
   .launch {
-    bottom: max(6vh, env(safe-area-inset-bottom));
+    bottom: max(6dvmin, var(--bottom));
   }
   body[data-state='run'] h1 span {
     display: none;
@@ -499,12 +499,12 @@ select {
     top: 62px;
   }
 }
-@media (max-height: 600px) {
+@media (max-height: 600px), (max-width: 600px) {
   header {
     top: 14px;
   }
   .launch {
-    bottom: 4vh;
+    bottom: 4dvmin;
   }
   .primary {
     min-width: 212px;
@@ -546,7 +546,7 @@ select {
   align-items: center;
   font-weight: 900;
   letter-spacing: 0.08em;
-  font-size: clamp(24px, 2.2vw, 42px);
+  font-size: clamp(24px, 2.2dvmax, 42px);
   gap: 15px;
 }
 #sector svg {
@@ -573,7 +573,7 @@ select {
 #source:hover {
   text-decoration: underline;
 }
-@media (max-width: 850px) {
+@media (max-width: 850px) and (max-height: 850px) {
   #sector span {
     font-size: 22px;
     gap: 8px;
@@ -583,7 +583,7 @@ select {
     height: 24px;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 650px) and (max-height: 650px) {
   #sector span {
     font-size: 19px;
   }
@@ -618,8 +618,8 @@ body:not([data-state='menu']) #worlds {
   background: #17607c;
 }
 #atlas {
-  width: min(1120px, 94vw);
-  max-height: 94dvh;
+  width: min(1120px, 94dvmax);
+  max-height: 94dvmin;
   text-align: left;
   padding: 27px 30px;
   overflow: auto;
@@ -654,7 +654,7 @@ body:not([data-state='menu']) #worlds {
   overflow: hidden;
   isolation: isolate;
   border-radius: 11px;
-  height: clamp(115px, 18vh, 178px);
+  height: clamp(115px, 18dvmin, 178px);
   border: 1px solid #a4cffb42;
   text-align: left;
   padding: 15px;
@@ -770,7 +770,7 @@ progress::-webkit-progress-value {
 #retry:not([hidden]) + #back {
   display: inline-flex;
 }
-@media (max-width: 1020px) {
+@media (max-width: 1020px) and (max-height: 1020px) {
   #worlds span {
     display: none;
   }
@@ -779,7 +779,7 @@ progress::-webkit-progress-value {
     padding: 0;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 650px) and (max-height: 650px) {
   #atlas {
     padding: 19px 13px;
   }
@@ -818,12 +818,12 @@ progress::-webkit-progress-value {
     visibility: hidden;
   }
 }
-@media (max-width: 370px) {
+@media (max-width: 370px) and (max-height: 370px) {
   #audio {
     width: 30px;
   }
 }
-@media (max-height: 480px) {
+@media (max-height: 480px), (max-width: 480px) {
   #mode {
     font-size: 11px;
     padding: 4px;
@@ -863,7 +863,7 @@ body[data-state='run'] #connect {
 }
 #shield {
   position: fixed;
-  top: calc(4.3vh + 97px + env(safe-area-inset-top));
+  top: calc(4.3dvmin + 97px + var(--top));
   left: var(--gutter);
   color: var(--ice);
   white-space: pre;
@@ -873,6 +873,11 @@ body[data-state='run'] #connect {
   border-radius: 6px;
   padding: 4px 8px;
   pointer-events: none;
+}
+#shield.active {
+  color: #ffe389;
+  background: #452e14dc;
+  box-shadow: inset 0 0 0 1px #ffc64a66;
 }
 #cue {
   position: fixed;
@@ -906,21 +911,21 @@ body[data-state='run'] #connect {
 }
 #mission {
   pointer-events: none;
-  bottom: max(5%, env(safe-area-inset-bottom));
+  bottom: max(5%, var(--bottom));
 }
 :root {
-  --gutter: max(clamp(22px, 3.5vw, 74px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --gutter: max(clamp(22px, 3.5dvmax, 74px), var(--side));
 }
 header {
-  top: max(clamp(20px, 4.3vh, 56px), env(safe-area-inset-top));
+  top: max(clamp(20px, 4.3dvmin, 56px), var(--top));
 }
 #power {
-  top: calc(max(4.3vh, env(safe-area-inset-top)) + 58px);
+  top: calc(max(4.3dvmin, var(--top)) + 58px);
 }
 #atlas {
   touch-action: pan-y;
 }
-@media (max-width: 1020px) {
+@media (max-width: 1020px) and (max-height: 1020px) {
   #install span {
     display: none;
   }
@@ -935,23 +940,23 @@ header {
     font-size: 11px;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 650px) and (max-height: 650px) {
   :root {
-    --gutter: max(15px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --gutter: max(15px, var(--side));
   }
   #install {
     width: 35px;
   }
   #power {
-    top: calc(max(20px, env(safe-area-inset-top)) + 46px);
+    top: calc(max(20px, var(--top)) + 46px);
     font-size: 20px;
   }
   #shield {
-    top: calc(max(20px, env(safe-area-inset-top)) + 78px);
+    top: calc(max(20px, var(--top)) + 78px);
     font-size: 12px;
   }
   .home section {
-    top: calc(max(20px, env(safe-area-inset-top)) + 63px);
+    top: calc(max(20px, var(--top)) + 63px);
   }
   #mission {
     font-size: 12px;
@@ -967,7 +972,7 @@ header {
     font-size: 11px;
   }
 }
-@media (max-width: 405px) {
+@media (max-width: 405px) and (max-height: 405px) {
   h1 span {
     display: none;
   }
@@ -975,9 +980,9 @@ header {
     gap: 6px;
   }
 }
-@media (max-height: 480px) {
+@media (max-height: 480px), (max-width: 480px) {
   header {
-    top: max(10px, env(safe-area-inset-top));
+    top: max(10px, var(--top));
   }
   #power {
     top: 56px;
@@ -992,10 +997,10 @@ header {
     top: 32%;
   }
   .launch {
-    bottom: max(4vh, env(safe-area-inset-bottom));
+    bottom: max(4dvmin, var(--bottom));
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 360px) and (max-height: 360px) {
   #meter {
     left: 39%;
   }
@@ -1023,7 +1028,7 @@ header {
 body[data-state='run'] #shade {
   background: linear-gradient(#03081c88, transparent 21%, transparent 84%, #01051191);
 }
-@media (min-width: 960px) {
+@media (min-width: 960px), (min-height: 960px) {
   #cards {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -1037,17 +1042,176 @@ body[data-state='run'] #shade {
     font-size: 12px;
   }
   #atlas {
-    width: min(1250px, 95vw);
+    width: min(1250px, 95dvmax);
   }
 }
-@media (min-width: 651px) and (max-width: 959px) {
+@media (min-width: 701px) and (min-height: 701px) {
   #cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #cards button {
+    padding: 10px;
+  }
+  #cards b {
+    font-size: clamp(14px, 1.65dvmax, 20px);
+  }
+  #cards em {
+    font-size: clamp(10px, 1.05dvmax, 13px);
+    letter-spacing: 0;
   }
 }
-@media (max-height: 480px) {
+@media (max-height: 480px), (max-width: 480px) {
   #source {
     font-size: 10px;
     bottom: -15px;
+  }
+}
+/* All fifteen worlds remain reachable without a sideways scroll. */
+@media (max-height: 700px), (max-width: 700px) {
+  #atlas {
+    padding: 10px 15px;
+    max-height: 96dvmin;
+    width: min(1120px, calc(96dvmax - var(--side) * 2));
+  }
+  #atlas > small,
+  #cards em,
+  #atlas footer span {
+    display: none;
+  }
+  #atlas footer {
+    position: absolute;
+    right: 68px;
+    top: 15px;
+    font-size: 12px;
+  }
+  #close-atlas {
+    top: 5px;
+    right: 13px;
+    width: 34px;
+    height: 34px;
+  }
+  #atlas h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+  #cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin: 9px 0 0;
+  }
+  #cards button {
+    height: clamp(58px, calc(31dvmin - 22px), 168px);
+    padding: 6px 9px;
+  }
+  #cards b {
+    font-size: clamp(12px, 3.6dvmin, 18px);
+    letter-spacing: 0;
+  }
+  #cards span {
+    left: 6px;
+    top: 6px;
+    font-size: 10px;
+    padding: 2px 4px;
+    letter-spacing: 0;
+  }
+  #cards button.cleared:after {
+    top: 3px;
+    right: 3px;
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+  }
+  #remote {
+    width: min(540px, 90dvmax);
+    max-height: 95dvmin;
+  }
+  #remote[open]:has(#qr:not([hidden])) {
+    display: grid;
+    align-content: center;
+    grid-template-columns: 1fr 1.2fr;
+    align-items: center;
+    gap: 6px;
+  }
+  #remote #qr {
+    grid-row: 1/7;
+    grid-column: 1;
+    width: min(68dvmin, 205px);
+    margin: 0;
+  }
+  #remote :is(p, .secondary, h2) {
+    margin: 2px 0;
+  }
+  #remote #dismiss {
+    right: 8px;
+    top: 8px;
+  }
+}
+@media (max-height: 480px), (max-width: 480px) {
+  .home section {
+    top: auto;
+    bottom: max(8dvmin, 24px);
+  }
+  #sector span,
+  .record {
+    text-shadow: 0 2px 9px black;
+  }
+  #power {
+    top: 54px;
+  }
+  #source {
+    font-size: 9px;
+  }
+  #meter {
+    left: 50%;
+  }
+  #shield {
+    top: 88px;
+  }
+  .panel {
+    max-height: 96dvmin;
+    overflow-y: auto;
+    padding: 12px;
+  }
+  #note {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  #install-help {
+    width: min(480px, 84dvmax);
+  }
+}
+@media (max-height: 360px), (max-width: 360px) {
+  .panel h2 {
+    font-size: 21px;
+    margin: 4px;
+  }
+  .result {
+    font-size: 18px;
+  }
+  .panel .secondary {
+    padding: 7px;
+  }
+  .launch {
+    bottom: 5dvmin;
+  }
+  .location {
+    max-width: 28dvmax;
+  }
+  #source {
+    font-size: 8px;
+  }
+  #mission {
+    font-size: 11px;
+    gap: 5px;
+  }
+  #shield {
+    font-size: 11px;
+  }
+  #mode {
+    padding: 3px 5px;
+  }
+  #cards span {
+    top: 3px;
+    left: 4px;
   }
 }

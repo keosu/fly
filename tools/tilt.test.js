@@ -1,80 +1,120 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Tilt, vertical } from '../public/tilt.js'
-const samples = [
+import { localDelta } from '../public/landscape.js'
+
+function simulate(angle = 90, threshold) {
+  const tilt = new Tilt(threshold)
+  let now = 0
+  const hold = (beta, gamma, ms = 200, orientation = angle) => {
+    const keys = []
+    for (let n = 0; n < ms; n += 16) {
+      const key = tilt.sample(beta, gamma, orientation, (now += 16))
+      if (key) keys.push(key)
+    }
+    return keys
+  }
+  return { tilt, hold }
+}
+for (const [angle, poses] of [
   [
     0,
     [
-      [0, -25],
-      [0, 25],
-      [-25, 0],
-      [25, 0],
+      [0, -40],
+      [0, 40],
+      [-40, 0],
+      [40, 0],
     ],
   ],
   [
     90,
     [
-      [-25, 0],
-      [25, 0],
-      [0, 25],
-      [0, -25],
+      [-40, 0],
+      [40, 0],
+      [0, 40],
+      [0, -40],
     ],
   ],
   [
-    -90,
+    270,
     [
-      [25, 0],
-      [-25, 0],
-      [0, -25],
-      [0, 25],
+      [40, 0],
+      [-40, 0],
+      [0, -40],
+      [0, 40],
     ],
   ],
   [
     180,
     [
-      [0, 25],
-      [0, -25],
-      [25, 0],
-      [-25, 0],
+      [0, 40],
+      [0, -40],
+      [40, 0],
+      [-40, 0],
     ],
   ],
-]
-for (const [angle, poses] of samples) {
-  test('screen ' + angle + '° · calibrated left, right, forward, backward', () => {
-    const tilt = new Tilt()
-    assert.equal(tilt.sample(0, 0, angle, 0), undefined)
+]) {
+  test('screen ' + angle + '° · one command per tilt, stable return', () => {
+    const { tilt, hold } = simulate(angle)
+    hold(0, 0, 500)
     poses.forEach(([b, g], i) => {
-      const t = 1000 * (i + 1)
-      assert.equal(tilt.sample(b, g, angle, t), ['left', 'right', 'up', 'down'][i])
-      assert.equal(tilt.sample(b, g, angle, t + 400), undefined)
-      assert.equal(tilt.sample(0, 0, angle, t + 600), undefined)
+      assert.equal(tilt.phase, 'ready')
+      assert.deepEqual(hold(b, g, 500), [['left', 'right', 'up', 'down'][i]])
+      assert.equal(tilt.phase, 'return')
+      assert.deepEqual(hold(0, 0, 270), [])
     })
   })
 }
-test('orientation change resets neutral and rejects invalid samples', () => {
-  const sensor = new Tilt()
-  sensor.sample(10, 35, 0, 0)
-  assert.equal(sensor.sample(null, null, 0, 500), undefined)
-  assert.equal(sensor.sample(0, 0, 90, 1000), undefined)
-  assert.equal(sensor.sample(0, 12, 90, 1100), undefined)
-  assert.equal(sensor.sample(0, 20, 90, 1300), 'up')
-  sensor.reset()
-  assert.equal(sensor.sample(0, 20, 90, 1900), undefined)
+test('sensor calibration waits for a still grip and resets on orientation change', () => {
+  const { tilt, hold } = simulate()
+  hold(0, 0, 250)
+  hold(0, 15, 200)
+  assert.equal(tilt.phase, 'calibrate')
+  hold(null, null, 100)
+  hold(0, 15, 250)
+  assert.equal(tilt.phase, 'ready')
+  hold(0, 15, 100, 270)
+  assert.equal(tilt.phase, 'calibrate')
+  hold(0, 15, 420, 270)
+  assert.deepEqual(hold(0, -25, 200, 270), ['up'])
 })
-test('upright grips and ±180° wrap work without compass readings', () => {
-  const t = new Tilt()
-  t.sample(71, 0, 0, 0)
-  assert.equal(t.sample(93, 0, 0, 300), 'down')
-  t.reset()
-  t.sample(178, 0, 0, 0)
-  assert.equal(t.sample(-179, 0, 0, 500), undefined)
+test('noise, spike, hold, diagonal and a fast rebound never repeat a movement', () => {
+  const { tilt, hold } = simulate()
+  hold(0, 0, 500)
+  for (const [b, g, ms] of [
+    [22, 1],
+    [-27, 0],
+    [82, 0, 16],
+    [0, 0],
+    [35, 44],
+    [0, 0],
+  ])
+    assert.deepEqual(hold(b, g, ms), [])
+  assert.deepEqual(hold(45, 0, 1200), ['right'])
+  for (const [b, g, ms] of [
+    [0, 0, 65],
+    [-45, 0],
+    [0, 12, 300],
+    [0, 0, 70],
+    [-45, 0],
+  ])
+    assert.deepEqual(hold(b, g, ms), [])
+  assert.equal(tilt.phase, 'return')
+  hold(0, 0, 260)
+  assert.deepEqual(hold(-40, 0), ['left'])
+})
+test('custom angle thresholds and non-flat grip', () => {
+  for (const threshold of [22, 30, 38]) {
+    const { hold } = simulate(0, threshold)
+    hold(67, 0, 500)
+    assert.deepEqual(hold(67 + threshold - 1, 0), [])
+    assert.deepEqual(hold(67 + threshold + 3, 0), ['down'])
+  }
+  const { hold } = simulate(0)
+  hold(178, 0, 510)
+  assert.deepEqual(hold(-179, 0), [])
   assert.equal(Math.round(Math.hypot(...vertical(-28, 40, 270))), 1)
 })
-test('noise, held tilt and rapid rebounds send only one movement', () => {
-  const t = new Tilt()
-  t.sample(0, 0, 0, 0)
-  for (const a of [9, -12, 15, -5]) assert.equal(t.sample(a, 2, 0, 70), undefined)
-  assert.equal(t.sample(0, 24, 0, 500), 'right')
-  for (const a of [20, 12, 8, 24, 0, -29]) assert.equal(t.sample(0, a, 0, 615), undefined)
-  assert.equal(t.sample(0, -29, 0, 810), 'left')
+test('rotated swipe and native landscape swipe agree', () => {
+  assert.deepEqual(localDelta(30, 40, true), localDelta(40, -30, false))
 })

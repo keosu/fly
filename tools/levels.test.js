@@ -3,7 +3,24 @@ import assert from 'node:assert/strict'
 import { makeTrack } from '../public/track.js'
 import { levels, newGame, checkpoint } from '../public/levels.js'
 
-for (const level of levels.filter((l) => l.kind !== 'run' && l.kind !== 'ride')) {
+const missions = levels.filter((l) => l.kind !== 'run' && l.kind !== 'ride')
+test('flight paths differ and allow two deliberate tilt-and-return gestures per ring', () => {
+  const seen = new Set()
+  for (const level of missions) {
+    const voyage = newGame(level)
+    const coords = voyage.gates.map((g) => [g.x, g.y])
+    seen.add(JSON.stringify(coords))
+    for (const [i, gate] of voyage.gates.entries()) {
+      if (!i) continue
+      const prev = voyage.gates[i - 1]
+      const steps = Math.abs(gate.x - prev.x) / 3 + Math.abs(gate.y - prev.y) / 2.4
+      assert.ok(steps > 0 && steps <= 2)
+      assert.ok((gate.progress - prev.progress) * level.seconds > 2.45)
+    }
+  }
+  assert.equal(seen.size, missions.length)
+})
+for (const level of missions) {
   test(level.name + ' · all rings are reachable and score only once', () => {
     const g = newGame(level, false)
     for (const gate of g.gates) {

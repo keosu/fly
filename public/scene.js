@@ -1,4 +1,6 @@
+import { finishLine } from './city-course.js'
 import * as T from 'three'
+import { landscapeSize } from './landscape.js'
 import { world } from './world.js'
 import { runner } from './runner.js'
 import { objects } from './items.js'
@@ -19,6 +21,7 @@ export async function createScene(canvas) {
   scene.add(sun, rim)
   const updateWorld = world(scene),
     updateRunner = runner(scene),
+    updateFinish = finishLine(scene),
     updateObjects = objects(scene)
   const base = new T.WebGLRenderTarget(1, 1, { samples: matchMedia('(pointer: coarse)').matches ? 0 : 2 })
   const glow = new T.WebGLRenderTarget(1, 1, { depthBuffer: false })
@@ -67,19 +70,19 @@ export async function createScene(canvas) {
   let width = 0,
     height = 0
   function resize() {
-    const ratio = innerWidth / innerHeight
+    const [viewWidth, viewHeight] = landscapeSize()
+    const ratio = viewWidth / viewHeight
     camera.aspect = ratio
-    camera.fov = ratio < 1 ? 69 : 61
     camera.updateProjectionMatrix()
     sky.repeat.x = Math.min(1, ratio / 2.4)
     sky.offset.x = (1 - sky.repeat.x) / 2
     const density = Math.min(
       devicePixelRatio,
       1.6,
-      Math.sqrt((matchMedia('(pointer: coarse)').matches ? 1350000 : 2700000) / (innerWidth * innerHeight)),
+      Math.sqrt((matchMedia('(pointer: coarse)').matches ? 1350000 : 2700000) / (viewWidth * viewHeight)),
     )
-    width = Math.floor(innerWidth * density)
-    height = Math.floor(innerHeight * density)
+    width = Math.floor(viewWidth * density)
+    height = Math.floor(viewHeight * density)
     renderer.setSize(width, height, false)
     base.setSize(width, height)
     glow.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
@@ -130,17 +133,13 @@ export async function createScene(canvas) {
     scene.userData.bloom = 0.53
     metro?.draw(race, time, camera.aspect)
     updateWorld(race.distance, time, alternate || !!metro)
+    updateFinish(race)
     updateRunner(race, phase)
     updateObjects(race, time)
-    const portrait = camera.aspect < 1
     const chase = Math.min(1, race.distance / 11)
-    const offset = (portrait ? 2.1 : 0) + chase * 0.54
-    camera.position.set(
-      race.x * (portrait ? 0.58 : 0.5),
-      2.99 + offset * 0.21 + race.y * 0.13 + chase * 0.88,
-      6.38 + offset,
-    )
-    camera.rotation.x = -(portrait ? 0.096 : 0.12) - chase * 0.036
+    const offset = chase * 0.54
+    camera.position.set(race.x * 0.5, 2.99 + offset * 0.21 + race.y * 0.13 + chase * 0.88, 6.38 + offset)
+    camera.rotation.x = -0.12 - chase * 0.036
     camera.rotation.z = (race.lane * 3 - race.x) * 0.006
     render(scene, camera)
   }

@@ -9,207 +9,8 @@
     <title>NEON RUSH · 遥控器</title>
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./style.css" />
-    <style>
-      body {
-        display: flex;
-        align-items: center;
-        justify-content: space-evenly;
-        height: 100dvh;
-        flex-direction: column;
-        gap: 8px;
-        padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-          max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-        background: radial-gradient(ellipse at 50% 50%, #133957, #06122a 60%, #020816);
-      }
-      h1 {
-        justify-content: center;
-        font-size: 21px;
-      }
-      p {
-        margin: 14px 0 0;
-        text-align: center;
-        color: var(--ice);
-      }
-      .pad {
-        display: grid;
-        grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-        gap: 9px;
-        width: min(88vw, 49dvh, 460px);
-        position: relative;
-        flex: none;
-        touch-action: none;
-        isolation: isolate;
-        aspect-ratio: 1;
-      }
-      .pad button {
-        flex-direction: column;
-        gap: 6px;
-        border-radius: 18%;
-        background: linear-gradient(150deg, #1b4669, #101f3a);
-        border: 1px solid #477da7;
-        box-shadow: inset 0 -6px #071935;
-        font-size: clamp(12px, 3.6vw, 15px);
-        touch-action: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .pad button:active,
-      .pad button.hit {
-        transform: scale(0.94);
-        box-shadow: 0 0 20px #0ef5;
-        background: #20628c;
-      }
-      button:disabled {
-        opacity: 0.4;
-      }
-      .pad svg {
-        width: 42%;
-        height: 42%;
-        color: var(--ice);
-      }
-      [data-key='up'] {
-        grid-area: 1/2;
-      }
-      [data-key='left'] {
-        grid-area: 2/1;
-      }
-      [data-key='right'] {
-        grid-area: 2/3;
-      }
-      [data-key='down'] {
-        grid-area: 3/2;
-      }
-      .pad img {
-        grid-area: 2/2;
-        place-self: center;
-        width: 56%;
-        opacity: 0.64;
-      }
-      #action {
-        min-width: min(80vw, 310px);
-      }
-      .summary h1 span {
-        display: inline;
-      }
-      .summary {
-        display: grid;
-        justify-items: center;
-        gap: 10px;
-      }
-      .summary p {
-        margin: 0;
-        color: #a7d6ea;
-        font: 600 14px system-ui;
-      }
-      .pad svg,
-      .pad img {
-        pointer-events: none;
-      }
-      .pad:before {
-        content: '';
-        inset: 6%;
-        position: absolute;
-        z-index: -1;
-        border: 1px solid #47bada44;
-        border-radius: 50%;
-        box-shadow: 0 0 38px #00e5ff1c;
-      }
-      .options {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-      }
-      .options button {
-        min-height: 40px;
-        border-radius: 12px;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        background: #122643;
-        border: 1px solid #6fb2eb70;
-        color: #d0e9ff;
-        padding: 0 14px;
-      }
-      .options [aria-pressed='true'] {
-        color: #54ffe0;
-        background: #103843;
-        border-color: #41f5ff;
-      }
-      #hint {
-        min-height: 2.7em;
-        max-width: 340px;
-        font: 13px/1.4 system-ui;
-        color: #93bed6;
-        text-align: center;
-      }
-      .config {
-        display: grid;
-        justify-items: center;
-        gap: 10px;
-      }
-      #action {
-        height: min(8dvh, 68px);
-        min-height: 45px;
-        flex: none;
-      }
-      @media (orientation: landscape) {
-        body {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-          grid-template-rows: auto auto auto;
-          grid-template-areas: 'summary pad' 'action pad' 'config pad';
-          align-content: space-evenly;
-          justify-items: center;
-          gap: 8px 14px;
-        }
-        .summary {
-          grid-area: summary;
-        }
-        .pad {
-          grid-area: pad;
-          width: min(100%, 84dvh, 480px);
-        }
-        #action {
-          grid-area: action;
-          min-width: min(35vw, 340px);
-          font-size: 20px;
-          height: clamp(45px, 15vh, 66px);
-        }
-        .config {
-          grid-area: config;
-        }
-        #hint {
-          max-width: min(40vw, 340px);
-        }
-      }
-      @media (max-height: 360px), (max-width: 345px) {
-        .summary h1 {
-          font-size: 16px;
-        }
-        .options {
-          gap: 4px;
-        }
-        .options button {
-          padding: 0 8px;
-          min-height: 34px;
-          font-size: 12px;
-        }
-        .config,
-        .summary {
-          gap: 6px;
-        }
-        .pad button {
-          gap: 1px;
-          font-size: 11px;
-        }
-        #hint {
-          font-size: 12px;
-        }
-        h1 {
-          font-size: 17px;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="./landscape.css" />
+    <link rel="stylesheet" href="./pad.css" />
   </head>
   <body>
     <div class="summary">
@@ -217,6 +18,7 @@
         <img src="./mark.svg" alt="" /><span>NEON <b>RUSH</b></span>
       </h1>
       <p role="status">正在连接…</p>
+      <div id="telemetry">等待主机</div>
     </div>
     <div class="pad" aria-label="点击或滑动方向盘">
       <button disabled data-key="up">
@@ -225,7 +27,10 @@
       <button disabled data-key="left">
         <svg viewBox="0 0 24 24"><path d="m12 4-8 8 8 8m-8-8h17" /></svg>向左
       </button>
-      <img src="./mark.svg" alt="" />
+      <div id="gauge">
+        <img src="./mark.svg" alt="" />
+        <i id="pointer"></i><output id="degrees"></output>
+      </div>
       <button disabled data-key="right">
         <svg viewBox="0 0 24 24"><path d="m12 4 8 8-8 8m8-8H3" /></svg>向右
       </button>
@@ -238,13 +43,16 @@
       <div class="options">
         <button id="tilt" aria-pressed="false">开启体感</button>
         <button id="zero" disabled>校准</button>
-        <button id="wide">横屏</button>
+        <button id="sensitivity">幅度 30°</button>
+        <button id="wide">全屏</button>
       </div>
-      <div id="hint" role="status">轻点方向键，或在方向盘区域滑动</div>
+      <div id="hint" role="status">点按或滑动方向盘 · 幅度键切换触发角度</div>
     </div>
     <script type="module">
+      import { localDelta, preferLandscape } from './landscape.js'
       import { motionControls } from './tilt.js'
       import { channel } from './channel.js'
+      preferLandscape()
       const status = document.querySelector('p'),
         buttons = document.querySelectorAll('[data-key]')
       let running = false
@@ -263,15 +71,18 @@
           }
           if (msg.type === 'state') {
             running = msg.state === 'run'
-            const { kind, name, next } = msg.info || {}
+            const { kind, name, next, guidance, resume, telemetry } = msg.info || {}
             const menu = msg.state === 'menu',
               run = msg.state === 'run'
             document.querySelector('#action').textContent = next
               ? '下一世界'
-              : msg.state === 'over' && !kind
-                ? '确认'
-                : labels[msg.state]
+              : resume
+                ? '从中点继续'
+                : msg.state === 'over' && !kind
+                  ? '确认'
+                  : labels[msg.state]
             status.textContent = name ? '已连接 · ' + name : '遥控已连接'
+            document.getElementById('telemetry').textContent = telemetry || ''
             const nav = menu
               ? { up: '切换模式', down: '切换模式', left: '上一世界', right: '下一世界' }
               : run && kind === 'ride'
@@ -284,6 +95,7 @@
                   : { down: '返回首页' }
             buttons.forEach((b) => {
               const k = b.dataset.key
+              b.classList.toggle('target', run && !!guidance?.includes(k))
               b.disabled = !menu && !run && k !== 'action' && k !== 'down'
               if (k !== 'action')
                 b.lastChild.textContent = nav[k] || { left: '向左', right: '向右', up: '向上' }[k]
@@ -292,6 +104,7 @@
         }
         socket.onclose = (e) => {
           running = false
+          document.getElementById('telemetry').textContent = ''
           buttons.forEach((b) => (b.disabled = true))
           if (e.code === 4000) {
             retry = false
@@ -342,8 +155,7 @@
       let press
       function swipe(e) {
         if (!press || press.id !== e.pointerId || press.sent) return
-        const x = e.clientX - press.x,
-          y = e.clientY - press.y
+        const [x, y] = localDelta(e.clientX - press.x, e.clientY - press.y)
         if (Math.max(Math.abs(x), Math.abs(y)) < 24) return
         press.sent = true
         send(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up')
@@ -370,45 +182,20 @@
         }
       })
       const wide = document.querySelector('#wide')
-      let locked = false
       function layout() {
-        wide.textContent = locked
-          ? '自动旋转'
-          : document.fullscreenElement
-            ? '退出全屏'
-            : innerWidth > innerHeight
-              ? '全屏'
-              : '横屏'
+        wide.textContent = document.fullscreenElement ? '退出全屏' : '全屏'
+        wide.hidden = !document.fullscreenEnabled
       }
       wide.onclick = async () => {
         try {
-          if (locked) {
-            screen.orientation.unlock()
-            locked = false
-            if (document.fullscreenElement) await document.exitFullscreen()
-          } else if (document.fullscreenElement) await document.exitFullscreen()
-          else {
-            if (document.fullscreenEnabled)
-              await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-            if (innerWidth <= innerHeight && screen.orientation?.lock) {
-              await screen.orientation.lock('landscape')
-              locked = true
-            } else if (!document.fullscreenElement) throw new Error()
-          }
+          if (document.fullscreenElement) await document.exitFullscreen()
+          else await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
         } catch {
-          const label = wide.textContent
-          wide.textContent = label === '横屏' ? '请旋转手机' : '请使用浏览器全屏'
-          setTimeout(layout, 2400)
-          return
+          wide.textContent = '不可用'
         }
-        layout()
       }
       layout()
-      document.addEventListener('fullscreenchange', () => {
-        if (!document.fullscreenElement) locked = false
-        layout()
-      })
-      window.addEventListener('resize', layout)
+      document.addEventListener('fullscreenchange', layout)
       window.addEventListener('contextmenu', (e) => e.preventDefault())
     </script>
   </body>

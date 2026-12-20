@@ -68,3 +68,46 @@ test('long run can traverse generated rows, game speed and active objects stay b
   }
   assert.equal(race.speed, 30)
 })
+
+test('temporary crystal attraction cannot recharge itself or bypass walls', () => {
+  const race = new Race()
+  race.items = []
+  race.path(0, 2, 5)
+  race.path(1, 17, 6)
+  race.add('wall', 0, 35)
+  advance(race, 32)
+  assert.equal(race.energy, 11)
+  assert.ok(race.magnet > 0)
+  assert.equal(race.charge, 0)
+  advance(race, 36)
+  assert.ok(race.reason)
+  const cooldown = new Race()
+  cooldown.items = []
+  cooldown.next = 200
+  cooldown.magnet = 0.5
+  cooldown.add('gem', -1, 20)
+  advance(cooldown, 25)
+  assert.equal(cooldown.energy, 0)
+  assert.equal(cooldown.magnet, 0)
+})
+
+test('all cities can be navigated following single-step hints with tilt latency', () => {
+  for (const id of ['shanghai', 'shenzhen', 'beijing', 'orbit', 'tokyo']) {
+    const run = new Race(600, id)
+    let delay = 0,
+      release = 0
+    while (run.distance < 600 && !run.reason) {
+      const key = run.hint
+      if (release > 0) release -= 1 / 120
+      else if (key) {
+        if ((delay += 1 / 120) > 0.31) {
+          run.input(key)
+          delay = 0
+          release = 0.39
+        }
+      } else delay = 0
+      run.step(1 / 120)
+    }
+    assert.equal(run.reason, '', id + ' ' + run.distance)
+  }
+})
