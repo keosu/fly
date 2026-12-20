@@ -42,22 +42,121 @@ export const levels = [
 export const types = { run: '跑酷', air: '飞行', sea: '潜航', space: '星际', ride: '过山车' }
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n))
 export const arrows = { left: '←', right: '→', up: '↑', down: '↓' }
-const pattern = [
-  [0, 0],
-  [1, 0],
-  [1, 1],
-  [0, 1],
-  [-1, 0],
-  [-1, -1],
-  [0, -1],
-  [1, 0],
-  [2, 1],
-  [1, 2],
-  [0, 1],
-  [-1, 1],
-  [-1, 0],
-  [0, 0],
-]
+// Lane coordinates. Leave time between paired moves for a tilt and return.
+const routes = {
+  canyon: [
+    [0, 0],
+    [-1, 0],
+    [-1, 1],
+    [0, 1],
+    [1, 0],
+    [1, -1],
+    [0, -1],
+    [-1, 0],
+    [-2, 1],
+    [-1, 2],
+    [0, 1],
+    [1, 1],
+    [1, 0],
+    [0, 0],
+  ],
+  reef: [
+    [0, 0],
+    [0, -1],
+    [1, -1],
+    [1, 0],
+    [0, 0],
+    [-1, 0],
+    [-1, -1],
+    [0, -1],
+    [1, -2],
+    [2, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 1],
+    [0, 0],
+  ],
+  alps: [
+    [0, 0],
+    [0, 1],
+    [1, 1],
+    [1, 2],
+    [0, 2],
+    [-1, 1],
+    [-1, 0],
+    [0, 1],
+    [1, 0],
+    [1, -1],
+    [0, -1],
+    [-1, 0],
+    [0, 1],
+    [0, 0],
+  ],
+  wreck: [
+    [0, 0],
+    [-1, 0],
+    [-1, -1],
+    [0, -1],
+    [0, -2],
+    [1, -2],
+    [1, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 1],
+    [-2, 0],
+    [-1, -1],
+    [0, -1],
+    [0, 0],
+  ],
+  isle: [
+    [0, 0],
+    [1, 0],
+    [2, 0],
+    [1, -1],
+    [0, -1],
+    [-1, -1],
+    [-2, 0],
+    [-1, 0],
+    [0, 1],
+    [1, 1],
+    [2, 0],
+    [1, 0],
+    [0, 1],
+    [0, 0],
+  ],
+  station: [
+    [0, 0],
+    [0, 1],
+    [-1, 1],
+    [-1, 0],
+    [0, -1],
+    [1, -1],
+    [1, 0],
+    [0, 0],
+    [0, 1],
+    [1, 2],
+    [2, 1],
+    [1, 0],
+    [0, -1],
+    [0, 0],
+  ],
+  saturn: [
+    [0, 0],
+    [1, 0],
+    [1, -1],
+    [0, -2],
+    [-1, -1],
+    [-1, 0],
+    [0, 1],
+    [1, 1],
+    [2, 0],
+    [1, -1],
+    [0, 0],
+    [-1, 1],
+    [0, 1],
+    [0, 0],
+  ],
+}
 
 // A moving hazard stays on the far side of its lane from the safe ring.
 // Both the renderer and the collision test use the same position function.
@@ -68,12 +167,9 @@ export function hazardPosition(o, seconds) {
 function gateAt(level, i) {
   const leg = Math.floor(i / 4),
     variant = levels.indexOf(level)
-  const j = i % 14
-  let [x, y] = pattern[variant % 2 ? 13 - j : j]
-  if (variant % 3 === 1) [x, y] = [y, x]
-  if (variant % 4 >= 2) x = -x
-  x *= 3
-  y *= 2.4
+  const [u, v] = routes[level.id][i]
+  const x = u * 3,
+    y = v * 2.4
   const hazards = []
   function block(dx, dy) {
     const bx = x + dx,
@@ -97,7 +193,9 @@ function gateAt(level, i) {
     if (leg >= 2) block(-side * 3, 0)
     if (leg >= 3) block(0, -vert * 2.4)
   }
-  return { x, y, hazards, progress: (i + 0.72) / level.total, passed: false }
+  const offset =
+    i === 0 || i === level.total - 1 || i === 6 || i === 7 ? 0 : 0.128 * Math.sin(i * 1.47 + variant)
+  return { x, y, hazards, progress: (i + 0.72 + offset) / level.total, passed: false }
 }
 export class Voyage {
   constructor(level, tour = false) {
@@ -205,7 +303,7 @@ export class Ride {
 }
 export function newGame(level, tour) {
   return level.kind === 'run'
-    ? new Race()
+    ? new Race(tour ? Infinity : level.length, level.id)
     : level.kind === 'ride'
       ? new Ride(level, tour)
       : new Voyage(level, tour)

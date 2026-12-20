@@ -1,3 +1,4 @@
+import { weather } from './encounters.js'
 import * as T from 'three'
 import { makeTrack } from './track.js'
 import { environment, disposeScene, imageMap } from './environment.js'
@@ -165,7 +166,29 @@ function car(camera, style) {
     box(g, color, s * 0.47, -0.584, -1.3, 0.082, 0.024, 0.2, s * 0.2)
   }
   batch(g)
-  return g
+  const lamps = [-1, 1].map((s) => {
+    const light = halo(g, color, s * 0.6, -0.565, -1.12, 0.66, 0.35)
+    light.rotation.z = s * 0.32
+    return light
+  })
+  return {
+    cab: g,
+    signal(game) {
+      const prompt = game.cue
+      lamps.forEach((o, i) => {
+        const wrongSide = prompt?.key === (i === 0 ? 'right' : 'left')
+        o.material.color.setHex(
+          !prompt ? color : prompt.answered ? (prompt.hit ? 0x57ffc9 : 0xff3434) : 0xffc241,
+        )
+        o.material.opacity =
+          !prompt?.answered && (!prompt || wrongSide)
+            ? 0.11
+            : prompt.answered
+              ? 0.83
+              : 0.52 + 0.41 * Math.sin(game.elapsed * 9)
+      })
+    },
+  }
 }
 
 async function gorge(scene, ice, track, random) {
@@ -330,7 +353,8 @@ export async function prepare(level) {
     city ? metropolis(scene, rng, track) : gorge(scene, night, track, rng),
   ])
   rails(scene, track, variant)
-  const cab = car(camera, variant)
+  const { cab, signal } = car(camera, variant)
+  const skyEffect = weather(scene, level.id)
   return {
     draw(game, time, aspect) {
       const f = track.sample(game.progress)
@@ -342,9 +366,11 @@ export async function prepare(level) {
       camera.rotateX(-0.12 + game.pitch * 0.081)
       camera.rotateZ(game.lean * 0.145)
       camera.aspect = aspect
-      camera.fov = (aspect < 1 ? 82 : 62) + motion * 13
+      camera.fov = 62 + motion * 13
       camera.updateProjectionMatrix()
+      signal(game)
       cab.scale.set(Math.min(1, aspect * 0.89), Math.tan((camera.fov * Math.PI) / 360) / 0.69, 1)
+      skyEffect?.(time, game.progress)
       sky(time)
       update(camera, time)
       return { scene, camera }

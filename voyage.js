@@ -1,3 +1,4 @@
+import { weather, crossings } from './encounters.js'
 import { disposeScene } from './environment.js'
 import { course, wake } from './effects.js'
 import * as T from 'three'
@@ -279,6 +280,8 @@ export async function prepare(level) {
     up.crossVectors(right, dir).normalize()
     return { pos, dir }
   }
+  const skyEffect = weather(scene, level.id)
+  const wildlife = crossings(scene, path, level)
   const drawCourse = course(scene, level.kind, portal(), path, frame)
   const drawWake = wake(scene, flyer, sea)
   function draw(game, time, aspect) {
@@ -299,12 +302,11 @@ export async function prepare(level) {
     flyer.rotateZ((bank - turn) * (sea ? 0.56 : 1))
     flyer.rotateX(pitch)
     flyer.rotateY(-turn * 0.29)
-    const portrait = aspect < 1
     camera.position
       .copy(pos)
       .addScaledVector(right, game.x * 0.76)
       .addScaledVector(up, game.y * 0.81 + 3.4)
-      .addScaledVector(dir, portrait ? -12 : -8.6)
+      .addScaledVector(dir, -8.6)
     camera.lookAt(
       pos
         .clone()
@@ -320,9 +322,10 @@ export async function prepare(level) {
     }
     if (camera.aspect !== aspect) {
       camera.aspect = aspect
-      camera.fov = portrait ? 77 : 61
       camera.updateProjectionMatrix()
     }
+    skyEffect?.(time, t)
+    wildlife?.(time, t)
     stage.update(time, camera, flyer, t)
     return { scene, camera }
   }

@@ -5,8 +5,16 @@ export function controller(input, getState, getInfo) {
   let ws,
     links = [],
     connected = false
-  const sendState = () => {
-    if (ws?.readyState === 1) ws.send(JSON.stringify({ state: getState(), info: getInfo() }))
+  let previous,
+    lastUpdate = 0
+  const sendState = (periodic = false) => {
+    if (ws?.readyState !== 1) return
+    const now = performance.now()
+    if (periodic && (!connected || now - lastUpdate < 80)) return
+    lastUpdate = now
+    const packet = JSON.stringify({ state: getState(), info: getInfo() })
+    if (!periodic || packet !== previous) ws.send(packet)
+    previous = packet
   }
   const status = (msg, show = false) => {
     el('message').textContent = msg
@@ -40,6 +48,7 @@ export function controller(input, getState, getInfo) {
       }
       if (msg.type === 'connected') {
         connected = true
+        sendState()
         status('手机已连接，使用手机上的按键操控游戏。')
         dialog.close()
       }

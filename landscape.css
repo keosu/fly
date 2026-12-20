@@ -1,0 +1,38 @@
+/* Both screens use the same clockwise fallback as localDelta and sensorAngle. */
+:root {
+  --wide: max(100dvh, 100dvw);
+  --short: min(100dvh, 100dvw);
+  --side: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  --top: env(safe-area-inset-top);
+  --bottom: env(safe-area-inset-bottom);
+}
+html {
+  overflow: hidden;
+}
+body {
+  width: var(--wide);
+  height: var(--short);
+  position: fixed;
+  inset: 0 auto auto 0;
+}
+@media (orientation: portrait) and (not (aspect-ratio: 1/1)) {
+  :root {
+    --side: max(env(safe-area-inset-top), env(safe-area-inset-bottom));
+    --top: env(safe-area-inset-right);
+    --bottom: env(safe-area-inset-left);
+  }
+  body {
+    left: 100%;
+    transform-origin: 0 0;
+    transform: rotate(90deg);
+  }
+  /* Modal dialogs live in the browser's top layer outside the rotated body. */
+  dialog:modal {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    margin: 0;
+    transform: translate(-50%, -50%) rotate(90deg);
+    max-width: calc(var(--wide) - 24px - 2 * var(--side));
+    max-height: calc(var(--short) - 14px);
+  }
+}

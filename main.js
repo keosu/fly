@@ -1,3 +1,4 @@
+import { localDelta, preferLandscape } from './landscape.js'
 import { ambience } from './sound.js'
 import { createScene } from './scene.js'
 import { levels, types, newGame, arrows, checkpoint } from './levels.js'
@@ -22,11 +23,7 @@ let engineSound, resume
 const isRide = () => level.kind === 'ride'
 const isRun = () => level.kind === 'run'
 const recordKey = () => (level.id === 'orbit' ? 'neon-best' : 'neon-best-' + level.id)
-const sync = controller(
-  input,
-  () => state,
-  () => ({ kind: level.kind, name: level.name, next: cleared }),
-)
+const sync = controller(input, () => state, remoteInfo)
 const cards = levels.map((entry, i) => {
   const card = document.createElement('button')
   card.innerHTML = `<img src="./preview-${entry.id}.webp" alt=""><span>${String(i + 1).padStart(2, '0')} / ${types[entry.kind]}</span><b>${entry.name}</b><em>${entry.detail}</em>`
@@ -160,6 +157,47 @@ const objective = () =>
       : isRide()
         ? '按提示做对 ' + level.target + ' 次动作'
         : '避开红色障碍 · 穿过 ' + level.target + ' 环'
+function guidance() {
+  if (isRide()) return game.cue && !game.cue.answered ? [game.cue.key] : []
+  if (isRun()) {
+    const hint = game.hint
+    return hint ? [hint] : []
+  }
+  if (!game.next) return []
+  const dx = game.next.x - game.tx,
+    dy = game.next.y - game.ty
+  return [dx > 1 ? 'right' : dx < -1 ? 'left' : null, dy > 1 ? 'up' : dy < -1 ? 'down' : null].filter(Boolean)
+}
+function remoteInfo() {
+  let telemetry
+  if (state === 'menu') telemetry = types[level.kind] + ' · ' + objective()
+  else if (state === 'pause') telemetry = '已暂停 · ↓ 返回首页'
+  else if (state === 'over') telemetry = (cleared ? '已完成' : '挑战结束') + ' · ↓ 返回首页'
+  else if (isRun())
+    telemetry =
+      ['左道', '中道', '右道'][game.lane + 1] +
+      ' · ' +
+      Math.floor(game.distance / 10) * 10 +
+      ' m · ' +
+      (game.magnet ? '磁吸 ' + Math.ceil(game.magnet) + ' s' : '◆ ' + game.energy)
+  else if (tour) telemetry = '漫游 · ' + Math.floor(game.progress * 100) + '%'
+  else if (isRide())
+    telemetry =
+      (game.cue?.answered ? (game.cue.hit ? '命中' : '失误') : game.cue ? '跟随金色方向' : '等待提示') +
+      ' · ' +
+      game.energy +
+      ' / ' +
+      level.total
+  else telemetry = '护盾 ' + '▰'.repeat(game.shield) + ' · 穿环 ' + game.energy + ' / ' + level.total
+  return {
+    kind: level.kind,
+    name: level.name,
+    next: cleared,
+    resume: !!resume,
+    telemetry,
+    guidance: state === 'run' ? guidance() : [],
+  }
+}
 function hud() {
   el('distance').textContent = Math.floor(game.meters ?? game.distance)
   el('speed').textContent = Math.round(game.speed * 3.6) + ' KM/H'
@@ -168,10 +206,21 @@ function hud() {
   const progress = document.querySelector('#mission progress')
   progress.hidden = tour && isRun()
   progress.value = game.distance / level.length
-  const next = !isRide() && game.next
   const shield = el('shield')
-  shield.hidden = state !== 'run' || tour || !game.shield
-  if (!shield.hidden) shield.textContent = '护盾  ' + '▰'.repeat(game.shield) + '▱'.repeat(3 - game.shield)
+  shield.hidden = state !== 'run' || (!isRun() && (tour || !game.shield))
+  if (!shield.hidden) {
+    shield.classList.toggle('active', !!game.magnet)
+    if (isRun())
+      shield.textContent = game.magnet
+        ? '磁吸  ' + game.magnet.toFixed(1) + ' s'
+        : '磁吸  ' + '▰'.repeat(game.charge) + '▱'.repeat(5 - game.charge)
+    else
+      shield.textContent =
+        '护盾  ' +
+        '▰'.repeat(game.shield) +
+        '▱'.repeat(3 - game.shield) +
+        (game.streak >= 2 ? '  ·  连穿 ' + game.streak : '')
+  }
   const cue = el('cue')
   cue.hidden = state !== 'run' || !game.cue
   if (!cue.hidden) {
@@ -179,13 +228,11 @@ function hud() {
     cue.dataset.result = game.cue.answered ? (game.cue.hit ? 'good' : 'miss') : ''
     cue.style.setProperty('--time', ((game.cue.at - game.elapsed) / 2.6) * 360 + 'deg')
   }
-  let direction = ''
-  if (next) {
-    const dx = next.x - game.tx,
-      dy = next.y - game.ty
-    direction = (dx > 1 ? ' →' : dx < -1 ? ' ←' : '') + (dy > 1 ? ' ↑' : dy < -1 ? ' ↓' : '')
-  }
+  const direction = guidance()
+    .map((key) => ' ' + arrows[key])
+    .join('')
   document.querySelector('#mission span').textContent = level.name + ' · ' + objective() + direction
+  sync(true)
 }
 function setState(next) {
   const previous = state
@@ -344,14 +391,14 @@ el('view').onpointerdown = (e) => {
 }
 el('view').onpointermove = (e) => {
   if (pointer?.pointerId !== e.pointerId) return
-  const x = e.clientX - pointer.clientX,
-    y = e.clientY - pointer.clientY
+  const [x, y] = localDelta(e.clientX - pointer.clientX, e.clientY - pointer.clientY)
   if (Math.max(Math.abs(x), Math.abs(y)) < 24) return
   pointer = null
   input(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up')
 }
 el('view').onpointerup = el('view').onpointercancel = () => (pointer = null)
 async function main() {
+  preferLandscape()
   engine = await createScene(el('view'))
   busy = false
   refresh()
@@ -372,6 +419,7 @@ async function main() {
     if (state === 'menu' || state === 'run') time += dt
     if (state === 'run') {
       const before = game.energy,
+        magnet = game.magnet,
         hits = game.hits,
         prompted = game.cue,
         shields = game.shield
@@ -389,6 +437,10 @@ async function main() {
         game.impact = game.elapsed
         ping(149, 26, 0.39, 'sawtooth', 0.12)
       }
+      if (!magnet && game.magnet) {
+        ping(370, 1660, 0.48, 'triangle')
+        el('shield').animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], 320)
+      }
       if (game.shield > shields) {
         el('shield').animate([{ color: 'white', background: '#008155' }, { color: '#41f5ff' }], 800)
         ping(470, 1740, 0.54, 'triangle')
@@ -396,7 +448,8 @@ async function main() {
       if (prompted && !prompted.answered && !game.cue) ping(177, 82, 0.22)
       if (!prompted && game.cue) ping(490, 720, 0.18)
       if (game.energy > before) {
-        ping(825, 1450, 0.16)
+        const tone = game.streak ? [660, 740, 831, 988, 1320][(game.streak - 1) % 5] : 825
+        ping(tone, tone * 1.55, 0.16)
         el('power').animate(
           [
             { transform: 'scale(1.2)', color: '#ffe08d' },

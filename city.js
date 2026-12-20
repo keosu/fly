@@ -1,3 +1,4 @@
+import { landmarks } from './city-course.js'
 import * as T from 'three'
 import { group, put, box, batch, texture, halo } from './mesh.js'
 import { mergeGeometries } from './merge.js'
@@ -41,7 +42,7 @@ const styles = {
     line: 'BEIJING    /    GUOMAO',
   },
 }
-// A separate distant layer keeps the landmarks visible on a portrait screen.
+// A separate distant layer keeps the landmarks visible behind the moving foreground.
 // The foreground is real geometry with parallax, traffic and animated lights.
 function panorama(root, map, style, id) {
   const uniforms = {
@@ -370,6 +371,7 @@ export async function city(scene, id) {
   const sky = panorama(root, map, style, id)
   const blocks = district(root, data, style, id)
   const animate = infrastructure(root, style, id)
+  const scenery = landmarks(root, id, style)
   return {
     root,
     draw(race, time, aspect) {
@@ -379,6 +381,7 @@ export async function city(scene, id) {
       sky(aspect, time, race.distance, race.x)
       blocks(race.distance, time)
       animate(race.distance, time)
+      scenery(race.distance, time)
     },
     dispose() {
       scene.remove(root)
