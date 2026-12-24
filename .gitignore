@@ -1,10 +1,10 @@
 node_modules/
-tools/*.png
-tools/*.b3dm
-*.log
-tools/*.fbx
-tools/*.npy
 dist/
+*.log
+
+# Test screenshots and asset pipeline downloads
+tests/output/
 tools/cache/
-tools/__pycache__/
+__pycache__/
+
 .claude/settings.local.json

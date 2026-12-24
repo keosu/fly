@@ -5,7 +5,7 @@ globalThis.window = { innerWidth: 1280, innerHeight: 720 }
 T.TextureLoader.prototype.load = function () {
   return new T.Texture()
 }
-const b = fs.readFileSync('tools/gaskin.fbx')
+const b = fs.readFileSync('tools/cache/gaskin.fbx')
 const f = new FBXLoader().parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '')
 f.updateMatrixWorld()
 
@@ -28,4 +28,4 @@ f.traverse((o) => {
   out.push(data)
 })
 if (out.length !== 2) throw Error('Missing mesh')
-fs.writeFileSync('public/wreck.gz', gzipSync(Buffer.concat(out)))
+fs.writeFileSync('public/assets/models/wreck.gz', gzipSync(Buffer.concat(out)))

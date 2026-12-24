@@ -63,7 +63,7 @@ class Model:
     def save(self,path):
         self.g.update(scene=0,scenes=[{'nodes':list(range(len(self.g['nodes'])))}],buffers=[{'byteLength':len(self.blob)}])
         data=align(json.dumps(self.g,separators=(',',':')).encode(),b' ')
-        Path('public/'+path+'.glb').write_bytes(b'glTF'+struct.pack('<III',2,28+len(data)+len(self.blob),len(data))+b'JSON'+data+struct.pack('<I',len(self.blob))+b'BIN\0'+self.blob)
+        Path('public/assets/models/'+path+'.glb').write_bytes(b'glTF'+struct.pack('<III',2,28+len(data)+len(self.blob),len(data))+b'JSON'+data+struct.pack('<I',len(self.blob))+b'BIN\0'+self.blob)
 def haven(key):
     info=json.loads(fetch('https://api.polyhaven.com/files/'+key))
     if 'hdri' in info:
@@ -74,7 +74,7 @@ def haven(key):
         im=np.clip(im/exposure,0,180)
         im=im*(2.51*im+.03)/(im*(2.43*im+.59)+.14)
         pic=Image.fromarray((np.clip(im,0,1)**.4545*255).astype('uint8'))
-        pic.save('public/'+key+'.webp',quality=89)
+        pic.save('public/assets/skies/'+key+'.webp',quality=89)
         return
     info=info['gltf']['1k']['gltf']
     inc=info['include']
@@ -95,7 +95,7 @@ def haven(key):
 
 def aquarium():
     root='https://raw.githubusercontent.com/WebGLSamples/WebGLSamples.github.io/9e850daf93e3276c618ae4cda9daa38b1ff8d147/'
-    Path('public/aquarium-LICENSE.txt').write_bytes(fetch(root+'LICENSE.md'))
+    Path('public/licenses/aquarium.txt').write_bytes(fetch(root+'LICENSE.md'))
     prefix=root+'aquarium/assets/'
     keys=['SmallFishA','MediumFishA','MediumFishB','BigFishA','BigFishB','Arch','RuinColumn','SeaweedA','Coral','RockA','RockC','CoralStoneA','CoralStoneB','SunknShip','TreasureChest']
     m=Model()
@@ -124,11 +124,11 @@ def stars():
     cloud=layer('milkyway')
     pin=layer('starmap')
     data=(cloud*[.71,.76,1.23]+pin*1.11)**.76*238+[2,4,16]
-    Image.fromarray(data.clip(0,255).astype('uint8')).save('public/galaxy.webp',quality=94)
+    Image.fromarray(data.clip(0,255).astype('uint8')).save('public/assets/skies/galaxy.webp',quality=94)
 def materials():
     for key in ['coast_sand_01','coral_ground_02','cliff_side','snow_02','aerial_rocks_02']:
         src=json.loads(fetch('https://api.polyhaven.com/files/'+key))
-        Path('public/'+key+'.webp').write_bytes(webp(fetch(src['Diffuse']['1k']['jpg']['url']),768,83))
+        Path('public/assets/textures/'+key+'.webp').write_bytes(webp(fetch(src['Diffuse']['1k']['jpg']['url']),768,83))
 if __name__=='__main__':
     with ThreadPoolExecutor(4) as p:
         tasks=[p.submit(haven,k) for k in ['belfast_sunset_puresky','kloofendal_48d_partly_cloudy_puresky','rock_face_01','rock_face_02','rock_moss_set_01','rock_07']]

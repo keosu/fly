@@ -59,7 +59,7 @@ def footprints(city):
         towers.append([el['id'],height,pts])
     towers.sort(key=lambda t:-t[1])
     print(city,len(towers),[(t[0],t[1]) for t in towers[:8]],flush=True)
-    Path('public/'+city+'.json').write_text(json.dumps(towers[:140],separators=(',',':'))+'\n')
+    Path('public/assets/cities/'+city+'.json').write_text(json.dumps(towers[:140],separators=(',',':'))+'\n')
 def panoramas():
     for key,city,path in [
       ('sh0','shanghai','3/32/Pudong_Shanghai_November_2017_HDR_panorama.jpg'),
@@ -78,7 +78,7 @@ def panoramas():
         else:
             rgb=rgb*[1.16,1.06,1.25]+[4,1,4]
         out=Image.fromarray(np.clip(rgb,0,255).astype('uint8'))
-        out.filter(ImageFilter.UnsharpMask(radius=1.6,percent=63,threshold=4)).save('public/'+city+'.webp',quality=94)
+        out.filter(ImageFilter.UnsharpMask(radius=1.6,percent=63,threshold=4)).save('public/assets/cities/'+city+'.webp',quality=94)
 if __name__=='__main__':
     panoramas()
     for city in origins:footprints(city)

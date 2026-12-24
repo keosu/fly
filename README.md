@@ -2,7 +2,7 @@
 
 [在线游玩](https://keosu.github.io/fly/) · [直接选关](https://keosu.github.io/fly/?worlds) · [极光过山车](https://keosu.github.io/fly/?world=aurora) · [海底漫游](https://keosu.github.io/fly/?world=wreck&tour) · [土星飞行](https://keosu.github.io/fly/?world=saturn) · [碧海冲浪](https://keosu.github.io/fly/?world=surf)
 
-![世界选择](docs/worlds.webp)
+![世界选择](docs/images/worlds.webp)
 
 ## 安装和全屏
 
@@ -44,7 +44,7 @@ npm start
 | 15 东京暮光 | 600 米跑酷 | 新宿 12 栋实景楼宇和东京塔 |
 | 16 [碧海狂澜](https://keosu.github.io/fly/?world=surf) | 2400 米冲浪 | 晴空、夕阳、雷暴、夜海四重天色，海豚、鲸、虎鲸与巨浪隧道 |
 
-![碧海狂澜](docs/surf.webp)
+![碧海狂澜](docs/images/surf.webp)
 
 - **跑酷**。左右键变道，上键跳跃，下键滑铲。收集 5 枚晶体开启 4 秒磁吸，自动收集三条车道的晶体。磁吸期间仍要避开障碍，也不会给下一次磁吸充能。下方箭头会提示当前车道的避障动作。
 - **飞行与潜航**。沿预设航线自动向前。七个世界各有一条不同的穿环路线，环间距随航段变化。每按一次方向键，载具向相应方向移动一档。根据下方箭头调整位置，穿过 14 个光环中的至少 7 个并到达终点即可通关。避开红色无人机、水雷和小行星。初始有 3 格护盾，每次碰撞损失 1 格，每连续穿过 5 环恢复 1 格。航程后半段失败可从中点继续。漫游模式取消障碍和光环，降低速度，方便观景。尺度、速度、位置和颜色为游戏设计。
@@ -62,38 +62,29 @@ npm start
 - **幅度与回正**。默认倾斜约 30° 触发一次。圆点变橙后，先回到校准角度 10° 以内，保持约 0.13 秒，重新变绿再做下一次动作。持续倾斜或直接反向甩动不会连发。「幅度」可切换 22°、30°、38° 并自动保存，换握姿可点「校准」。
 - **权限与隐私**。选关、暂停、结算时体感不发按键。角度计算只在手机本地进行，手机向主机发送按键，主机回传关卡、进度和提示。局域网 HTTP 地址、没有传感器或未授权时可继续按键和滑动。
 
-![横屏遥控器](docs/pad.webp)
+![横屏遥控器](docs/images/pad.webp)
 
 GitHub Pages 版在点击「手机遥控」时连接 PeerJS 公共信令服务，通过 Google STUN 辅助建立 WebRTC 连接，按键通过设备间的数据通道传输。请将两台设备接到同一 Wi-Fi 并保持页面打开。配对需要网络可访问这些服务，访客网络和企业网络可能会阻止直连。请勿分享二维码或配对链接。
 
 本地版使用局域网 WebSocket 配对，无需公共信令服务。服务器监听所有 IPv4 网卡。临时配对链接仅供可信任的局域网使用。若手机连接失败，请检查设备间能否互访、路由器访客隔离以及 Windows 专用网络防火墙设置。
 
-## 发布到 GitHub Pages
+## 项目结构
 
-`main` 存放源码，`gh-pages` 存放静态站点。安装依赖后执行 `npm run build` 生成 `dist/`，执行 `npm run deploy` 构建并推送到 origin 的 `gh-pages` 分支。GitHub Pages 的发布来源应设为该分支的根目录。仅推送 `main` 不会自动发布。静态版使用相对路径，可部署在子目录下。
+```text
+public/       网页、样式、图标、许可和游戏素材（assets/）
+src/          游戏源码
+  main.js       入口：界面、输入和状态切换
+  rules/        玩法规则，不依赖浏览器，可直接单测
+  engine/       场景切换、几何体、天空和素材路径
+  worlds/       各类世界的画面：run、voyage、coaster、surf、shared
+  remote/       手机遥控的主机端与手机端
+  app/          安装、横屏和音效
+server/       本地服务器与局域网遥控
+scripts/      静态构建和离线缓存
+tests/        unit 单元测试，browser 浏览器测试
+tools/        素材处理脚本，运行游戏不需要
+docs/         开发文档与截图
+```
 
-## 素材
-
-完整链接和许可见 [场景来源](public/credits.html)。从游戏内选关面板的「场景来源」也可进入。
-
-- 上海、深圳、北京近景使用 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) 的楼宇轮廓和高度（ODbL 1.0）。高架赛道、桥梁、隧道、牌楼、建筑间距、灯光和交通为游戏设计。三地实拍远景分别来自 Wikimedia Commons 的 King of Hearts、Sparktour（均为 CC BY-SA 4.0）和 N509FZ（CC BY 4.0）。原片链接、修改说明和派生数据下载见[场景来源](https://keosu.github.io/fly/credits.html)。
-- 东京楼宇来自日本国土交通省 Project PLATEAU，东京塔改编自 libraz 的 [Tokyo Night Flight](https://github.com/libraz/tokyo-nightflight)。
-- 真实地形使用 Mapzen Terrain Tiles 的高程数据和 Sentinel-2 影像。Contains modified Copernicus Sentinel data 2023, 2024, 2025.
-- Poly Haven 提供 CC0 天空、岩石与地表材质，以及冲浪世界的浮标、航标、木桶、漂木和帆船。[mint.gg](https://mint.gg/free-3d-models) 提供 CC0 海豚、座头鲸、虎鲸、大白鲨、蝠鲼、飞鱼和海龟，游动动画在着色器中生成。WebGL Aquarium 提供鱼群、海草与水下遗迹，许可见 [aquarium-LICENSE.txt](public/aquarium-LICENSE.txt)。
-- NASA Scientific Visualization Studio 的 Deep Star Maps 2020 提供银河与星图。
-- [Robert Gaskin Wreck](https://github.com/thousand-islands-shipwrecks/robert-gaskin) 的船体与贴图转换后继续使用 CC BY-SA 4.0。
-- [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) 提供航天器与小行星模型。场景中的航天器位置与距离为虚构。
-- Three.js 及其 GLTFLoader 和 DRACOLoader（MIT），Google Draco（Apache 2.0），Fontsource Orbitron 和 Exo 2、ws、qrcode。第三方库许可见文件头、public/draco-LICENSE.txt 和对应 npm 包。
-
-## 开发与测试
-
-`npm test` 验证跑酷、碰撞、5 公里连续跑动、七条航线的穿环、护盾和漫游，三条过山车轨道和方向提示，以及冲浪的离散转向、护盾、冲刺和 24 片随机海域能否通过。启动服务后，可运行下列 Microsoft Edge 浏览器测试。测试与服务使用相同的 PORT 环境变量。
-
-- `npm run build` 后执行 `npm run test:pages`，验证静态子目录部署、WebRTC 配对、应用清单与断网启动。设置 `GAME_URL=https://keosu.github.io/fly/` 后，`test:pages` 和 `test:worlds` 可直接测试线上站点。
-- `node tools/app-test.js` 验证手机全屏、滑动答题、暂停、横竖屏切换与潜艇碰撞。
-- `npm run test:pad` 使用两个页面验证拒绝权限后滑动、横屏切换、模拟四向倾斜、校准和暂停。也可指定 `GAME_URL` 连接线上站点。
-- `npm run test:browser` 测试扫码配对所用链接、遥控、断线、跑酷和重新开始。
-- `npm run test:worlds` 逐关测试加载、开始、四向控制与暂停，保存游戏截图。
-- `npm run test:mission` 用独立手机页面实际遥控完成峡谷航线并进入下一关，约需一分钟。
-
-无需 Python 即可运行游戏。重建素材时，可用 `tools/assets.py` 下载模型、`node tools/wreck.js` 转换沉船、`tools/terrain.py` 生成地形、`tools/plateau.py` 提取东京建筑、`tools/sky.py` 生成星空或附加 `--sunset` 生成夕阳。运行 `npm run test:worlds` 生成关卡截图，设置环境变量 `CITY_CARDS=1` 执行 `node tools/samples.js` 生成城市与冲浪的沿途画面，最后执行 `python tools/previews.py` 输出选关缩略图。用 `tools/satellite.py` 拼接卫星影像，`tools/scans.py` 打包模型和星空，`tools/caustics.py` 生成水下光斑，`tools/icons.py` 输出安装图标。`tools/cities.py` 处理城市照片和 OpenStreetMap 楼宇数据，需要 osmium。`tools/surf.py` 打包冲浪世界的动物、道具、礁石、天空和泡沫纹理，另需 meshoptimizer。以上脚本用到 requests、Pillow、OpenCV、NumPy、DracoPy、rasterio 和 OpenEXR。
+- [开发指南](docs/development.md)：目录职责、测试、新增世界与发布
+- [素材说明](docs/assets.md)：来源、许可与重建方法，完整清单见[场景来源](https://keosu.github.io/fly/credits.html)

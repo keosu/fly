@@ -39,8 +39,8 @@
   </p>
   <p>
     可下载修改后的数据库，继续适用 ODbL 1.0。
-    <a href="./shanghai.json" download>上海</a> · <a href="./shenzhen.json" download>深圳</a> ·
-    <a href="./beijing.json" download>北京</a>。各行包含 OSM way ID、米制高度及相对坐标。转换代码见
+    <a href="./assets/cities/shanghai.json" download>上海</a> · <a href="./assets/cities/shenzhen.json" download>深圳</a> ·
+    <a href="./assets/cities/beijing.json" download>北京</a>。各行包含 OSM way ID、米制高度及相对坐标。转换代码见
     <a href="https://github.com/keosu/fly/blob/main/tools/cities.py">cities.py</a>。
   </p>
   <p>实拍远景来自 Wikimedia Commons，经过裁切、调色、锐化和 WebP 转换。各改编图片沿用下列原许可。</p>
@@ -50,14 +50,14 @@
       <a href="https://commons.wikimedia.org/wiki/File:Pudong_Shanghai_November_2017_HDR_panorama.jpg"
         >Pudong Shanghai November 2017 HDR panorama</a
       >， <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> ·
-      <a href="./shanghai.webp">上海远景</a>
+      <a href="./assets/cities/shanghai.webp">上海远景</a>
     </li>
     <li>
       Sparktour，
       <a href="https://commons.wikimedia.org/wiki/File:Light_Show_of_Shenzhen_in_May_2019_(2).jpg"
         >Light Show of Shenzhen in May 2019 (2)</a
       >， <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> ·
-      <a href="./shenzhen.webp">深圳远景</a>
+      <a href="./assets/cities/shenzhen.webp">深圳远景</a>
     </li>
     <li>
       N509FZ，
@@ -65,7 +65,7 @@
         href="https://commons.wikimedia.org/wiki/File:Skyline_of_Beijing_CBD_with_B-5906_approaching_(20211016171955)_(1).jpg"
         >Skyline of Beijing CBD with B-5906 approaching (20211016171955) (1)</a
       >， <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
-      <a href="./beijing.webp">北京远景</a>
+      <a href="./assets/cities/beijing.webp">北京远景</a>
     </li>
   </ul>
   <h2>赤岩峡谷 · 雪峰之巅 · 翡翠环礁</h2>
@@ -156,7 +156,7 @@
       href="https://github.com/WebGLSamples/WebGLSamples.github.io/tree/9e850daf93e3276c618ae4cda9daa38b1ff8d147/aquarium"
       >WebGL Aquarium</a
     >。 原始网格、贴图和法线转换为 aquarium.glb，重新布景并添加运动与水下光照。
-    <a href="./aquarium-LICENSE.txt">Google 授权及版权声明</a>。
+    <a href="./licenses/aquarium.txt">Google 授权及版权声明</a>。
   </p>
   <p>
     来源为 Thousand Islands Shipwrecks / remillc 的
@@ -177,7 +177,7 @@
   </p>
   <p>
     本地加载器来自 Three.js（MIT），网格解码使用 Google
-    <a href="./draco-LICENSE.txt">Draco（Apache 2.0）</a>。
+    <a href="./licenses/draco.txt">Draco（Apache 2.0）</a>。
   </p>
   <h2>东京暮光 · 新宿建筑</h2>
   <p>
@@ -204,7 +204,7 @@
   </p>
   <pre id="license"></pre>
   <script>
-    fetch('./tower.js')
+    fetch('./src/worlds/run/tower.js')
       .then((r) => r.text())
       .then((s) => (document.querySelector('pre').textContent = s.split('*/')[0].slice(2)))
   </script>

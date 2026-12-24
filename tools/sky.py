@@ -90,4 +90,4 @@ for layer in range(4):
 im=im.filter(ImageFilter.GaussianBlur(.8))
 out=Image.new('RGB',(W,H),(19,39,86))
 out.paste(im)
-out.resize((3456,1440),Image.Resampling.LANCZOS).save('public/sunset.webp' if sunset else 'public/sky.webp',quality=93)
+out.resize((3456,1440),Image.Resampling.LANCZOS).save('public/assets/skies/sunset.webp' if sunset else 'public/assets/skies/sky.webp',quality=93)

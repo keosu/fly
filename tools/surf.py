@@ -81,7 +81,7 @@ class Pack:
         self.g.update(scene=0,scenes=[{'nodes':list(range(len(self.g['nodes'])))}],buffers=[{'byteLength':len(self.blob)}])
         head=pad(json.dumps(self.g,separators=(',',':')).encode(),b' ')
         out=b'glTF'+struct.pack('<III',2,28+len(head)+len(self.blob),len(head))+b'JSON'+head+struct.pack('<I',len(self.blob))+b'BIN\0'+self.blob
-        Path('public',name).write_bytes(out)
+        Path('public/assets/models',name).write_bytes(out)
         print(name,len(out)//1024,'KB')
 
 COMPONENT={5126:'<f4',5123:'<u2',5125:'<u4'}
@@ -154,7 +154,7 @@ def props():
 def rocks():
     pack=Pack()
     for file,names in [('rock_07',['Stack']),('rock_moss_set_01',['ReefA','ReefB','ReefC'])]:
-        raw=Path(f'public/{file}.glb').read_bytes()
+        raw=Path(f'public/assets/models/{file}.glb').read_bytes()
         n=struct.unpack_from('<I',raw,12)[0]
         g=json.loads(raw[20:20+n])
         blob=raw[28+n:]
@@ -197,11 +197,11 @@ def skies():
         scale=target/np.median(lum[330:960])
         im=np.clip(im*scale,0,24)
         code=np.sqrt(im/(1+im))
-        Image.fromarray((code*255+.5).clip(0,255).astype('uint8')).save(f'public/surf-sky-{name}.webp',quality=91,method=6)
-        print(name,'sun u',round(x/4096,4),'elevation',round(90-y/1024*90,1),'peak',round(float(lum.max()*scale),1),Path(f'public/surf-sky-{name}.webp').stat().st_size//1024,'KB')
+        Image.fromarray((code*255+.5).clip(0,255).astype('uint8')).save(f'public/assets/skies/surf-{name}.webp',quality=91,method=6)
+        print(name,'sun u',round(x/4096,4),'elevation',round(90-y/1024*90,1),'peak',round(float(lum.max()*scale),1),Path(f'public/assets/skies/surf-{name}.webp').stat().st_size//1024,'KB')
 
 def night():
-    src=cv2.imread('public/galaxy.webp')[:,:,::-1].astype('float64')/255
+    src=cv2.imread('public/assets/skies/galaxy.webp')[:,:,::-1].astype('float64')/255
     src=np.clip(src,0,1)**2.2
     # Tilt the galactic plane so that the bright core rises above the horizon.
     h,w=1024,4096
@@ -217,8 +217,8 @@ def night():
     glow=np.exp(-el*7.5)[...,None]*[.012,.075,.11]
     im=im*(1-np.exp(-el*9))[...,None]+glow
     code=np.sqrt(im/(1+im))
-    Image.fromarray((code*255+.5).clip(0,255).astype('uint8')).save('public/surf-sky-night.webp',quality=90,method=6)
-    print('night',Path('public/surf-sky-night.webp').stat().st_size//1024,'KB')
+    Image.fromarray((code*255+.5).clip(0,255).astype('uint8')).save('public/assets/skies/surf-night.webp',quality=90,method=6)
+    print('night',Path('public/assets/skies/surf-night.webp').stat().st_size//1024,'KB')
 
 # R: lacy foam cells, G: fine bubbles, B: soft tileable noise.
 def foam():
@@ -261,8 +261,8 @@ def foam():
     _,near=cells(44)
     fine=norm(np.exp(-near*2.1)*(.4+noise(16,3)))
     out=np.stack([lace,fine,norm(noise(4,6))],-1)
-    Image.fromarray((out*255).astype('uint8')).save('public/surf-foam.webp',quality=88,method=6)
-    print('foam',Path('public/surf-foam.webp').stat().st_size//1024,'KB')
+    Image.fromarray((out*255).astype('uint8')).save('public/assets/textures/surf-foam.webp',quality=88,method=6)
+    print('foam',Path('public/assets/textures/surf-foam.webp').stat().st_size//1024,'KB')
 
 if __name__=='__main__':
     jobs=sys.argv[1:] or ['animals','props','rocks','skies','night','foam']

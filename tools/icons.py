@@ -20,4 +20,4 @@ for n in [180,192,512,0]:
         ('white',[(1,20),(13,20),(27,42),(15,42)])]:
         c.polygon([(512+(x-30)*scale,512+(y-23)*scale) for x,y in polygon],fill=fill)
     size=n or 512
-    base.resize((size,size),Image.Resampling.LANCZOS).save(f'public/icon-{n}.png' if n else 'public/maskable.png')
+    base.resize((size,size),Image.Resampling.LANCZOS).save(f'public/icons/icon-{n}.png' if n else 'public/icons/maskable.png')

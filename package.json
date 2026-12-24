@@ -1,17 +1,22 @@
 {
   "name": "fly",
   "version": "1.0.0",
-  "description": "Neon Rush",
+  "description": "NEON RUSH, a browser 3D game with sixteen worlds, phone remote control and offline play",
   "scripts": {
-    "test": "node --test tools/game.test.js tools/levels.test.js tools/tilt.test.js tools/surf.test.js",
-    "start": "node server.js",
-    "test:pad": "node tools/pad-test.js",
-    "test:browser": "node tools/play.js",
-    "test:worlds": "node tools/worlds.js",
-    "test:mission": "node tools/mission.js",
-    "build": "node tools/pages.js",
+    "start": "node server/index.js",
+    "build": "node scripts/build.js",
     "deploy": "npm run build && gh-pages -d dist -t",
-    "test:pages": "node tools/pages-test.js"
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:app": "node tests/browser/app.js",
+    "test:browser": "node tests/browser/play.js",
+    "test:links": "node tests/browser/links.js",
+    "test:mission": "node tests/browser/mission.js",
+    "test:pad": "node tests/browser/pad.js",
+    "test:pages": "node tests/browser/pages.js",
+    "test:worlds": "node tests/browser/worlds.js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "type": "module",
   "dependencies": {

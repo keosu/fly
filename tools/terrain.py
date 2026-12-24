@@ -4,11 +4,12 @@ from math import *
 import requests, numpy as np, cv2, concurrent.futures as cf
 from PIL import Image
 import io
+Path('tools/cache').mkdir(exist_ok=True)
 def terrain(key,lat,lon,z):
  n=2**z
  x0=round((lon+180)/360*n)-2
  y0=round((1-asinh(tan(radians(lat)))/pi)/2*n)-2
- out=Path('tools/'+key+'.npy')
+ out=Path('tools/cache/'+key+'.npy')
  if not out.exists():
   def fetch(i):
    r=requests.get(f'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x0+i%4}/{y0+i//4}.png',timeout=15)
@@ -55,8 +56,8 @@ def terrain(key,lat,lon,z):
  light=(.52+gx*.64-gy*.54)/np.sqrt(1+slope*slope)
  col=col*(.62+.67*light+.06*detail)[:,:,None]
  col=mix(col,col*[.52,.63,.81]+[14,13,24],shadow)
- Image.fromarray(np.clip(col,0,255).astype('uint8')).save('public/'+key+'.webp',quality=95)
- (cv2.resize(elevation,(512,512),interpolation=cv2.INTER_AREA).round(3)*256).astype('<u2').tofile('public/'+key+'.bin')
+ Image.fromarray(np.clip(col,0,255).astype('uint8')).save('tools/sources/'+key+'.webp',quality=95)
+ (cv2.resize(elevation,(512,512),interpolation=cv2.INTER_AREA).round(3)*256).astype('<u2').tofile('public/assets/terrain/'+key+'.bin')
  pic=cv2.applyColorMap(np.uint8(base/base.max()*255),cv2.COLORMAP_TURBO)
  pic=cv2.resize(pic,(512,512))
  for i in range(0,512,50):
@@ -64,7 +65,7 @@ def terrain(key,lat,lon,z):
   cv2.line(pic,(0,i),(511,i),(100,100,100),1)
   cv2.putText(pic,str(i),(i,22),0,.4,(255,255,255))
   cv2.putText(pic,str(i),(4,i),0,.4,(255,255,255))
- cv2.imwrite('tools/'+key+'.png',pic)
+ cv2.imwrite('tools/cache/'+key+'-relief.png',pic)
 terrain('canyon',36.11,-112.08,12)
 terrain('alps',45.924,6.94,11)
 terrain('isle',-16.50,-151.74,13)

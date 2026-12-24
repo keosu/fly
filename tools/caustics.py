@@ -16,4 +16,4 @@ x=((np.arange(n)[None,:]+x*5100)*size/n).round().astype('i')%size
 y=((np.arange(n)[:,None]+y*5100)*size/n).round().astype('i')%size
 field=np.bincount((x+y*size).ravel(),minlength=size**2).reshape((size,size)).astype('f')
 field=cv2.GaussianBlur(np.pad(field,3,mode='wrap'),(5,5),.74)[3:-3,3:-3]
-Image.fromarray(np.clip(field*1.5-18,0,255).astype('uint8')).save('public/caustic.webp',quality=91)
+Image.fromarray(np.clip(field*1.5-18,0,255).astype('uint8')).save('public/assets/textures/caustic.webp',quality=91)

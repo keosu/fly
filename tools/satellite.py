@@ -41,7 +41,7 @@ def mosaic(key):
         print(key,scene,'coverage',round(np.mean(merged.max(axis=0)>0)*100,2),flush=True)
         if (merged.max(axis=0)>0).mean()>.999:break
     rgb=merged.transpose(1,2,0).astype('f')
-    synthetic=cv2.resize(np.asarray(Image.open('public/'+key+'.webp'),dtype='f'),(n,n))
+    synthetic=cv2.resize(np.asarray(Image.open('tools/sources/'+key+'.webp'),dtype='f'),(n,n))
     # Preserve the original hand-tinted relief in no-data areas.
     empty=rgb.max(axis=2)==0
     if key=='isle':
@@ -57,5 +57,5 @@ def mosaic(key):
     rgb=cv2.addWeighted(rgb,1.55,cv2.GaussianBlur(rgb,(9,9),1.5),-.55,0)
     pic=rgb*mask+synthetic*(1-mask)
     pic[empty]=synthetic[empty]
-    Image.fromarray(pic.clip(0,255).astype('uint8')).save('public/'+key+'-earth.webp',quality=90)
+    Image.fromarray(pic.clip(0,255).astype('uint8')).save('public/assets/terrain/'+key+'-earth.webp',quality=90)
 with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(mosaic,sources))

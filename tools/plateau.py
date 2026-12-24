@@ -13,7 +13,7 @@ def view(index):
     v=gltf['bufferViews'][index]
     start=end+8+v['byteOffset']
     return b[start:start+v['byteLength']]
-open('public/shinjuku.webp','wb').write(view(gltf['images'][0]['bufferView']))
+open('public/assets/cities/shinjuku.webp','wb').write(view(gltf['images'][0]['bufferView']))
 prim=gltf['meshes'][0]['primitives'][1]
 ext=prim['extensions']['KHR_draco_mesh_compression']
 mesh=DracoPy.decode(view(ext['bufferView']))
@@ -24,7 +24,7 @@ east=np.array([-math.sin(lon),0,-math.cos(lon)])
 south=np.cross(east,up)
 xyz=mesh.points @ np.stack([east,up,south],axis=1)
 # Move each building to a local origin. Store interleaved signed centimetres and unsigned UVs.
-with open('public/shinjuku.bin','wb') as target:
+with open('public/assets/cities/shinjuku.bin','wb') as target:
     for index in [0,1,3,5,6,7,8,11,12,13,14,15]:
         faces=mesh.faces[ids[mesh.faces[:,0]]==index].reshape(-1)
         p=xyz[faces]
