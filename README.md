@@ -1,6 +1,6 @@
-# NEON RUSH · 十五个世界
+# NEON RUSH · 十六个世界
 
-[在线游玩](https://keosu.github.io/fly/) · [直接选关](https://keosu.github.io/fly/?worlds) · [极光过山车](https://keosu.github.io/fly/?world=aurora) · [海底漫游](https://keosu.github.io/fly/?world=wreck&tour) · [土星飞行](https://keosu.github.io/fly/?world=saturn)
+[在线游玩](https://keosu.github.io/fly/) · [直接选关](https://keosu.github.io/fly/?worlds) · [极光过山车](https://keosu.github.io/fly/?world=aurora) · [海底漫游](https://keosu.github.io/fly/?world=wreck&tour) · [土星飞行](https://keosu.github.io/fly/?world=saturn) · [碧海冲浪](https://keosu.github.io/fly/?world=surf)
 
 ![世界选择](docs/worlds.webp)
 
@@ -10,7 +10,7 @@
 
 游戏、选关和手机遥控器都使用固定横屏布局。安装版和全屏模式会向系统请求横屏。浏览器拒绝锁屏时，竖向窗口内的画面会顺时针旋转 90°，把手机顶部朝左横握即可。滑动和体感方向也会跟随画面。
 
-首次打开请保持联网，等待约 37 MB 的游戏素材缓存完成。安装后从应用图标打开会直接进入选关页。浏览器保留网站缓存时可以离线游玩，手机遥控的在线配对仍需联网。更新后请关闭所有游戏和遥控器窗口再打开。
+首次打开请保持联网，等待约 40 MB 的游戏素材缓存完成。安装后从应用图标打开会直接进入选关页。浏览器保留网站缓存时可以离线游玩，手机遥控的在线配对仍需联网。更新后请关闭所有游戏和遥控器窗口再打开。
 
 ## 本地启动
 
@@ -23,7 +23,7 @@ npm start
 
 ## 怎么玩
 
-点击顶部地球图标「选择世界」查看十五个关卡，也可以在首页按左右键切换。点击左下角模式按钮或按上下键，在挑战与漫游之间切换。五个跑酷世界的第二种玩法为无尽模式。全部关卡可直接进入。
+点击顶部地球图标「选择世界」查看十六个关卡，也可以在首页按左右键切换。点击左下角模式按钮或按上下键，在挑战与漫游之间切换。五个跑酷世界和冲浪世界的第二种玩法为无尽模式。全部关卡可直接进入。
 
 | 世界 | 玩法 | 素材与路线 |
 | --- | --- | --- |
@@ -42,10 +42,14 @@ npm start
 | 13 [北京金穹](https://keosu.github.io/fly/?world=beijing) | 520 米跑酷 | 国贸商务区、中国尊、飞檐与灯笼 |
 | 14 星环都市 | 400 米跑酷 | 星环高架、原创赛博城市 |
 | 15 东京暮光 | 600 米跑酷 | 新宿 12 栋实景楼宇和东京塔 |
+| 16 [碧海狂澜](https://keosu.github.io/fly/?world=surf) | 2400 米冲浪 | 晴空、夕阳、雷暴、夜海四重天色，海豚、鲸、虎鲸与巨浪隧道 |
+
+![碧海狂澜](docs/surf.webp)
 
 - **跑酷**。左右键变道，上键跳跃，下键滑铲。收集 5 枚晶体开启 4 秒磁吸，自动收集三条车道的晶体。磁吸期间仍要避开障碍，也不会给下一次磁吸充能。下方箭头会提示当前车道的避障动作。
 - **飞行与潜航**。沿预设航线自动向前。七个世界各有一条不同的穿环路线，环间距随航段变化。每按一次方向键，载具向相应方向移动一档。根据下方箭头调整位置，穿过 14 个光环中的至少 7 个并到达终点即可通关。避开红色无人机、水雷和小行星。初始有 3 格护盾，每次碰撞损失 1 格，每连续穿过 5 环恢复 1 格。航程后半段失败可从中点继续。漫游模式取消障碍和光环，降低速度，方便观景。尺度、速度、位置和颜色为游戏设计。
 - **过山车**。车厢沿轨道自动前进，在倒计时圈结束前按提示方向操作，第一下计分。18 次中答对 9 次即可过关。漫游模式无提示，仍可控制侧倾、抬头和低头。含高速翻转，容易晕动时建议选择其他世界。
+- **冲浪**。海面没有左右边界，冲浪板自动向前。每按一次左键或右键，朝向就向那一侧转一档并保持，共五档，最大 40°。上键腾跃，可越过漂木、木桶、水母和海龟，下键一键回正。避开礁石、海蚀柱、浮标、帆船和鲨鱼，留意海面上的白沫圈，那是座头鲸的落点。初始 3 格护盾，碰撞损失 1 格并短暂无敌。每收集 5 枚晶体触发 4 秒冲刺，期间加速、吸附晶体并可撞穿障碍。冲上带箭头的浪坡会自动腾空。挑战模式冲过 2400 米抵达灯塔即可通关，无尽模式循环四重天色。画面会按显卡负载自动调整倒影和分辨率。
 - **通用**。支持方向键、WASD 或手指滑动。按空格开始、暂停、继续、重试或进入下一世界。每关的最佳成绩与通关标记保存在当前浏览器。
 - **手机遥控**。电脑和手机连接同一局域网，在电脑游戏页点击「手机遥控」。有多个网卡时选择与手机同网段的地址。用手机浏览器扫码，手机上即可选关、切换模式、开始和操控。暂停或结束时，按遥控下键返回首页。每个页面配对一部手机，遥控断线时自动暂停。
 
@@ -75,7 +79,7 @@ GitHub Pages 版在点击「手机遥控」时连接 PeerJS 公共信令服务�
 - 上海、深圳、北京近景使用 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) 的楼宇轮廓和高度（ODbL 1.0）。高架赛道、桥梁、隧道、牌楼、建筑间距、灯光和交通为游戏设计。三地实拍远景分别来自 Wikimedia Commons 的 King of Hearts、Sparktour（均为 CC BY-SA 4.0）和 N509FZ（CC BY 4.0）。原片链接、修改说明和派生数据下载见[场景来源](https://keosu.github.io/fly/credits.html)。
 - 东京楼宇来自日本国土交通省 Project PLATEAU，东京塔改编自 libraz 的 [Tokyo Night Flight](https://github.com/libraz/tokyo-nightflight)。
 - 真实地形使用 Mapzen Terrain Tiles 的高程数据和 Sentinel-2 影像。Contains modified Copernicus Sentinel data 2023, 2024, 2025.
-- Poly Haven 提供 CC0 天空、岩石与地表材质。WebGL Aquarium 提供鱼群、海草与水下遗迹，许可见 [aquarium-LICENSE.txt](public/aquarium-LICENSE.txt)。
+- Poly Haven 提供 CC0 天空、岩石与地表材质，以及冲浪世界的浮标、航标、木桶、漂木和帆船。[mint.gg](https://mint.gg/free-3d-models) 提供 CC0 海豚、座头鲸、虎鲸、大白鲨、蝠鲼、飞鱼和海龟，游动动画在着色器中生成。WebGL Aquarium 提供鱼群、海草与水下遗迹，许可见 [aquarium-LICENSE.txt](public/aquarium-LICENSE.txt)。
 - NASA Scientific Visualization Studio 的 Deep Star Maps 2020 提供银河与星图。
 - [Robert Gaskin Wreck](https://github.com/thousand-islands-shipwrecks/robert-gaskin) 的船体与贴图转换后继续使用 CC BY-SA 4.0。
 - [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) 提供航天器与小行星模型。场景中的航天器位置与距离为虚构。
@@ -83,7 +87,7 @@ GitHub Pages 版在点击「手机遥控」时连接 PeerJS 公共信令服务�
 
 ## 开发与测试
 
-`npm test` 验证跑酷、碰撞、5 公里连续跑动、七条航线的穿环、护盾和漫游，以及三条过山车轨道和方向提示。启动服务后，可运行下列 Microsoft Edge 浏览器测试。测试与服务使用相同的 PORT 环境变量。
+`npm test` 验证跑酷、碰撞、5 公里连续跑动、七条航线的穿环、护盾和漫游，三条过山车轨道和方向提示，以及冲浪的离散转向、护盾、冲刺和 24 片随机海域能否通过。启动服务后，可运行下列 Microsoft Edge 浏览器测试。测试与服务使用相同的 PORT 环境变量。
 
 - `npm run build` 后执行 `npm run test:pages`，验证静态子目录部署、WebRTC 配对、应用清单与断网启动。设置 `GAME_URL=https://keosu.github.io/fly/` 后，`test:pages` 和 `test:worlds` 可直接测试线上站点。
 - `node tools/app-test.js` 验证手机全屏、滑动答题、暂停、横竖屏切换与潜艇碰撞。
@@ -92,4 +96,4 @@ GitHub Pages 版在点击「手机遥控」时连接 PeerJS 公共信令服务�
 - `npm run test:worlds` 逐关测试加载、开始、四向控制与暂停，保存游戏截图。
 - `npm run test:mission` 用独立手机页面实际遥控完成峡谷航线并进入下一关，约需一分钟。
 
-无需 Python 即可运行游戏。重建素材时，可用 `tools/assets.py` 下载模型、`node tools/wreck.js` 转换沉船、`tools/terrain.py` 生成地形、`tools/plateau.py` 提取东京建筑、`tools/sky.py` 生成星空或附加 `--sunset` 生成夕阳。运行 `npm run test:worlds` 生成关卡截图，设置环境变量 `CITY_CARDS=1` 执行 `node tools/samples.js` 生成城市沿途画面，最后执行 `python tools/previews.py` 输出选关缩略图。用 `tools/satellite.py` 拼接卫星影像，`tools/scans.py` 打包模型和星空，`tools/caustics.py` 生成水下光斑，`tools/icons.py` 输出安装图标。`tools/cities.py` 处理城市照片和 OpenStreetMap 楼宇数据，需要 osmium。以上脚本用到 requests、Pillow、OpenCV、NumPy、DracoPy、rasterio 和 OpenEXR。
+无需 Python 即可运行游戏。重建素材时，可用 `tools/assets.py` 下载模型、`node tools/wreck.js` 转换沉船、`tools/terrain.py` 生成地形、`tools/plateau.py` 提取东京建筑、`tools/sky.py` 生成星空或附加 `--sunset` 生成夕阳。运行 `npm run test:worlds` 生成关卡截图，设置环境变量 `CITY_CARDS=1` 执行 `node tools/samples.js` 生成城市与冲浪的沿途画面，最后执行 `python tools/previews.py` 输出选关缩略图。用 `tools/satellite.py` 拼接卫星影像，`tools/scans.py` 打包模型和星空，`tools/caustics.py` 生成水下光斑，`tools/icons.py` 输出安装图标。`tools/cities.py` 处理城市照片和 OpenStreetMap 楼宇数据，需要 osmium。`tools/surf.py` 打包冲浪世界的动物、道具、礁石、天空和泡沫纹理，另需 meshoptimizer。以上脚本用到 requests、Pillow、OpenCV、NumPy、DracoPy、rasterio 和 OpenEXR。

@@ -15,7 +15,7 @@ try {
   page.on('pageerror', (e) => errors.push(e))
   await page.goto(root + '?worlds')
   await page.waitForSelector('#atlas[open]')
-  assert.equal(await page.locator('#cards button').count(), 15)
+  assert.equal(await page.locator('#cards button').count(), 16)
   for (const [width, height] of [
     [320, 568],
     [568, 320],

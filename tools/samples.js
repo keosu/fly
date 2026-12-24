@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 const base = 'http://localhost:' + (process.env.PORT || 4173)
 const mobile = !!process.env.MOBILE
 const cards = !!process.env.CITY_CARDS
-const viewpoints = { shanghai: 0.19, shenzhen: 0.151, beijing: 0.163 }
+const viewpoints = { shanghai: 0.19, shenzhen: 0.151, beijing: 0.163, surf: 0.0417 }
 const page = await browser.newPage(
   mobile
     ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
@@ -37,6 +37,7 @@ try {
    window.sample=async (frac)=>{
     game=newGame(level,tour)
     game.distance=level.length*frac
+    if(level.kind==='surf')return surfTo(frac)
     if(isRun()){
      game.fill()
      game.items=game.items.filter(o=>o.at>game.distance+9)
@@ -46,13 +47,36 @@ try {
     time=game.elapsed
     needsDraw=true
     hud()
+   }
+   // Steer through the sea for a few seconds so that animals, wakes and spray are under way.
+   function surfTo(frac){
+    game=new game.constructor(level.length,7)
+    game.distance=Math.max(0,level.length*frac-70)
+    game.nextTrail=game.distance+20
+    game.elapsed=time=20+game.distance/22
+    game.items=[];game.gems=[];game.cells.clear();game.lastRow=null
+    game.fill()
+    let wait=0
+    for(let i=0;game.distance<level.length*frac&&i<900;i++){
+     game.shield=3
+     if((wait-=1/60)<=0&&!game.airborne){
+      const score=n=>game.clear(n)-Math.abs(n)*0.09
+      const best=[game.notch-1,game.notch+1].filter(n=>Math.abs(n)<3).reduce((a,b)=>score(b)>score(a)+0.04?b:a,game.notch)
+      if(best!==game.notch){game.input(best<game.notch?'left':'right');wait=0.13}
+     }
+     game.step(1/60)
+     time+=1/60
+     engine.draw(game,time,phase,false)
+    }
+    needsDraw=true
+    hud()
    }`,
     })
   })
   await page.goto(base)
   await page.waitForFunction(() => window.done)
   for (const [i, level] of levels.entries()) {
-    if (cards ? !level.city : !process.argv.slice(2).includes(level.id)) continue
+    if (cards ? !(level.id in viewpoints) : !process.argv.slice(2).includes(level.id)) continue
     await page.click('#worlds')
     await page.locator('#cards button').nth(i).click()
     await page.waitForFunction((name) => document.querySelector('#name').textContent === name, level.name)

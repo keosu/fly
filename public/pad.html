@@ -87,12 +87,14 @@
               ? { up: '切换模式', down: '切换模式', left: '上一世界', right: '下一世界' }
               : run && kind === 'ride'
                 ? { left: '左倾', right: '右倾', up: '抬头', down: '低头' }
-                : run
-                  ? {
-                      up: kind === 'run' ? '跳跃' : kind === 'sea' ? '上浮' : '向上',
-                      down: kind === 'run' ? '滑铲' : kind === 'sea' ? '下潜' : '向下',
-                    }
-                  : { down: '返回首页' }
+                : run && kind === 'surf'
+                  ? { left: '左转', right: '右转', up: '腾跃', down: '回正' }
+                  : run
+                    ? {
+                        up: kind === 'run' ? '跳跃' : kind === 'sea' ? '上浮' : '向上',
+                        down: kind === 'run' ? '滑铲' : kind === 'sea' ? '下潜' : '向下',
+                      }
+                    : { down: '返回首页' }
             buttons.forEach((b) => {
               const k = b.dataset.key
               b.classList.toggle('target', run && !!guidance?.includes(k))

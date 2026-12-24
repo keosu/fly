@@ -3,6 +3,7 @@ import { ambience } from './sound.js'
 import { createScene } from './scene.js'
 import { levels, types, newGame, arrows, checkpoint } from './levels.js'
 import { controller } from './remote.js'
+import { zoneIndex, zoneNames } from './surf-game.js'
 const el = (id) => document.getElementById(id)
 
 let index = 0,
@@ -22,6 +23,9 @@ let time = 0,
 let engineSound, resume
 const isRide = () => level.kind === 'ride'
 const isRun = () => level.kind === 'run'
+const isSurf = () => level.kind === 'surf'
+// Runs and surf score by distance and offer an endless mode.
+const isDash = () => isRun() || isSurf()
 const recordKey = () => (level.id === 'orbit' ? 'neon-best' : 'neon-best-' + level.id)
 const sync = controller(input, () => state, remoteInfo)
 const cards = levels.map((entry, i) => {
@@ -42,25 +46,29 @@ function refresh() {
   el('source').textContent = '© OpenStreetMap 贡献者 · 实拍来源 ↗'
   el('view').setAttribute('aria-label', level.name + ' · ' + types[level.kind])
   el('mode').textContent =
-    types[level.kind] + ' · ' + (tour ? (isRun() ? '无尽模式' : '漫游模式') : '关卡挑战') + ' ⇄'
-  el('label').textContent = isRun() ? '最佳距离' : isRide() ? '最佳响应' : '最佳穿环'
+    types[level.kind] + ' · ' + (tour ? (isDash() ? '无尽模式' : '漫游模式') : '关卡挑战') + ' ⇄'
+  el('label').textContent = isDash() ? '最佳距离' : isRide() ? '最佳响应' : '最佳穿环'
   el('best').textContent = best
-  el('unit').textContent = isRun() ? 'M' : '/ ' + level.total
+  el('unit').textContent = isDash() ? 'M' : '/ ' + level.total
   el('start').firstChild.textContent = tour
     ? isRun()
       ? '无尽奔跑'
-      : '开始漫游'
+      : isSurf()
+        ? '无尽冲浪'
+        : '开始漫游'
     : isRun()
       ? '开始游戏'
       : isRide()
         ? '出发'
         : level.kind === 'sea'
           ? '开始潜航'
-          : '开始飞行'
+          : isSurf()
+            ? '开始冲浪'
+            : '开始飞行'
   const sea = level.kind === 'sea'
-  const up = isRide() ? '抬头' : isRun() ? '跳跃' : sea ? '上浮' : '爬升'
-  const down = isRide() ? '低头' : isRun() ? '滑铲' : sea ? '下潜' : '下降'
-  const shift = isRide() ? '侧倾' : isRun() ? '变道' : '横移'
+  const up = isRide() ? '抬头' : isRun() ? '跳跃' : isSurf() ? '腾跃' : sea ? '上浮' : '爬升'
+  const down = isRide() ? '低头' : isRun() ? '滑铲' : isSurf() ? '回正' : sea ? '下潜' : '下降'
+  const shift = isRide() ? '侧倾' : isRun() ? '变道' : isSurf() ? '转向' : '横移'
   document
     .querySelectorAll('.controls span')
     .forEach((s, i) => (s.lastChild.textContent = ' ' + [shift, up, down][i]))
@@ -148,10 +156,12 @@ el('audio').onclick = () => {
 }
 
 const objective = () =>
-  isRun()
+  isDash()
     ? tour
-      ? '无尽奔跑'
-      : '跑完 ' + level.length + ' 米'
+      ? isRun()
+        ? '无尽奔跑'
+        : '无尽冲浪'
+      : (isRun() ? '跑完 ' : '冲过 ') + level.length + ' 米'
     : tour
       ? '漫游 · ' + level.detail
       : isRide()
@@ -159,7 +169,7 @@ const objective = () =>
         : '避开红色障碍 · 穿过 ' + level.target + ' 环'
 function guidance() {
   if (isRide()) return game.cue && !game.cue.answered ? [game.cue.key] : []
-  if (isRun()) {
+  if (isDash()) {
     const hint = game.hint
     return hint ? [hint] : []
   }
@@ -180,6 +190,14 @@ function remoteInfo() {
       Math.floor(game.distance / 10) * 10 +
       ' m · ' +
       (game.magnet ? '磁吸 ' + Math.ceil(game.magnet) + ' s' : '◆ ' + game.energy)
+  else if (isSurf())
+    telemetry =
+      '护盾 ' +
+      '▰'.repeat(game.shield) +
+      ' · ' +
+      Math.floor(game.distance / 10) * 10 +
+      ' m · ' +
+      (game.magnet ? '冲刺 ' + Math.ceil(game.magnet) + ' s' : '◆ ' + game.energy)
   else if (tour) telemetry = '漫游 · ' + Math.floor(game.progress * 100) + '%'
   else if (isRide())
     telemetry =
@@ -201,19 +219,26 @@ function remoteInfo() {
 function hud() {
   el('distance').textContent = Math.floor(game.meters ?? game.distance)
   el('speed').textContent = Math.round(game.speed * 3.6) + ' KM/H'
-  el('count').textContent = game.energy + (isRun() ? '' : ' / ' + level.total)
-  el('power').style.visibility = tour && !isRun() ? 'hidden' : 'visible'
+  el('count').textContent = game.energy + (isDash() ? '' : ' / ' + level.total)
+  el('power').style.visibility = tour && !isDash() ? 'hidden' : 'visible'
   const progress = document.querySelector('#mission progress')
-  progress.hidden = tour && isRun()
+  progress.hidden = tour && isDash()
   progress.value = game.distance / level.length
   const shield = el('shield')
-  shield.hidden = state !== 'run' || (!isRun() && (tour || !game.shield))
+  shield.hidden = state !== 'run' || (!isDash() && (tour || !game.shield))
   if (!shield.hidden) {
     shield.classList.toggle('active', !!game.magnet)
     if (isRun())
       shield.textContent = game.magnet
         ? '磁吸  ' + game.magnet.toFixed(1) + ' s'
         : '磁吸  ' + '▰'.repeat(game.charge) + '▱'.repeat(5 - game.charge)
+    else if (isSurf())
+      shield.textContent =
+        '护盾  ' +
+        '▰'.repeat(game.shield) +
+        '▱'.repeat(3 - game.shield) +
+        '  ·  冲刺  ' +
+        (game.magnet ? game.magnet.toFixed(1) + ' s' : '▰'.repeat(game.charge) + '▱'.repeat(5 - game.charge))
     else
       shield.textContent =
         '护盾  ' +
@@ -231,7 +256,8 @@ function hud() {
   const direction = guidance()
     .map((key) => ' ' + arrows[key])
     .join('')
-  document.querySelector('#mission span').textContent = level.name + ' · ' + objective() + direction
+  document.querySelector('#mission span').textContent =
+    (isSurf() ? zoneNames[zoneIndex(game.distance)] : level.name) + ' · ' + objective() + direction
   sync(true)
 }
 function setState(next) {
@@ -241,7 +267,7 @@ function setState(next) {
   document.body.dataset.state = state
   const over = state === 'over',
     pause = state === 'pause'
-  cleared = over && !game.reason && (isRun() || game.energy >= level.target || tour)
+  cleared = over && !game.reason && (isDash() || game.energy >= level.target || tour)
   if (state !== 'run') {
     el('cue').hidden = el('shield').hidden = true
   }
@@ -249,7 +275,7 @@ function setState(next) {
   el('cover').hidden = !over && !pause
   if (over || pause) {
     const distance = Math.floor(game.meters ?? game.distance)
-    const score = isRun() ? distance : game.energy
+    const score = isDash() ? distance : game.energy
     if (over && score > best) {
       best = score
       el('best').textContent = best
@@ -260,7 +286,7 @@ function setState(next) {
     el('headline').textContent = pause ? '游戏暂停' : cleared ? (tour ? '漫游结束' : '关卡完成') : '挑战结束'
     el('score').textContent = distance
     el('gems').textContent = game.energy
-    el('gems').parentElement.hidden = tour && !isRun()
+    el('gems').parentElement.hidden = tour && !isDash()
     el('note').textContent = pause
       ? objective()
       : cleared
@@ -426,7 +452,7 @@ async function main() {
       engineSound?.(game, level.kind, enabled)
       for (let remaining = dt; remaining > 0; remaining -= 1 / 120) {
         game.step(Math.min(remaining, 1 / 120))
-        if (game.reason || (!(tour && isRun()) && game.distance >= level.length)) {
+        if (game.reason || (!(tour && isDash()) && game.distance >= level.length)) {
           setState('over')
           break
         }

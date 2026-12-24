@@ -1,4 +1,5 @@
 import { Race } from './game.js'
+import { Surf } from './surf-game.js'
 
 const flight = (id, name, kind, speed, detail) => ({
   id,
@@ -38,8 +39,9 @@ export const levels = [
   { id: 'beijing', name: '北京金穹', kind: 'run', city: true, length: 520, detail: '国贸 · 中国尊' },
   { id: 'orbit', name: '星环都市', kind: 'run', length: 400, detail: '霓虹高架' },
   { id: 'tokyo', name: '东京暮光', kind: 'run', length: 600, detail: '新宿天际线' },
+  { id: 'surf', name: '碧海狂澜', kind: 'surf', length: 2400, seconds: 100, detail: '四重天色 · 开放海域' },
 ]
-export const types = { run: '跑酷', air: '飞行', sea: '潜航', space: '星际', ride: '过山车' }
+export const types = { run: '跑酷', air: '飞行', sea: '潜航', space: '星际', ride: '过山车', surf: '冲浪' }
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n))
 export const arrows = { left: '←', right: '→', up: '↑', down: '↓' }
 // Lane coordinates. Leave time between paired moves for a tilt and return.
@@ -304,9 +306,11 @@ export class Ride {
 export function newGame(level, tour) {
   return level.kind === 'run'
     ? new Race(tour ? Infinity : level.length, level.id)
-    : level.kind === 'ride'
-      ? new Ride(level, tour)
-      : new Voyage(level, tour)
+    : level.kind === 'surf'
+      ? new Surf(tour ? Infinity : level.length)
+      : level.kind === 'ride'
+        ? new Ride(level, tour)
+        : new Voyage(level, tour)
 }
 export function checkpoint(game, level) {
   if (!(game instanceof Voyage) || game.tour || game.progress < 0.5) return null

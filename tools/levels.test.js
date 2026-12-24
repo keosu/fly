@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { makeTrack } from '../public/track.js'
 import { levels, newGame, checkpoint } from '../public/levels.js'
 
-const missions = levels.filter((l) => l.kind !== 'run' && l.kind !== 'ride')
+const missions = levels.filter((l) => ['air', 'sea', 'space'].includes(l.kind))
 test('flight paths differ and allow two deliberate tilt-and-return gestures per ring', () => {
   const seen = new Set()
   for (const level of missions) {

@@ -97,8 +97,12 @@ export async function createScene(canvas) {
     const id = ++request
     let next, district
     if (level.kind !== 'run') {
-      const { prepare } = await (level.kind === 'ride' ? import('./coaster.js') : import('./voyage.js'))
-      next = await prepare(level)
+      const { prepare } = await (level.kind === 'ride'
+        ? import('./coaster.js')
+        : level.kind === 'surf'
+          ? import('./surf.js')
+          : import('./voyage.js'))
+      next = await prepare(level, renderer)
     } else if (level.city) {
       district = await (await import('./city.js')).city(scene, level.id)
     } else if (level.id === 'tokyo' && !tokyo) {
@@ -117,6 +121,7 @@ export async function createScene(canvas) {
   function draw(race, time, phase, alternate) {
     if (expedition) {
       const view = expedition.draw(race, time, camera.aspect)
+      if (view.render) return view.render(renderer, width, height)
       render(view.scene, view.camera)
       return
     }

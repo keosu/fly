@@ -1030,7 +1030,7 @@ body[data-state='run'] #shade {
 }
 @media (min-width: 960px), (min-height: 960px) {
   #cards {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   #cards b {
     font-size: 18px;
@@ -1047,7 +1047,7 @@ body[data-state='run'] #shade {
 }
 @media (min-width: 701px) and (min-height: 701px) {
   #cards {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   #cards button {
     padding: 10px;
@@ -1066,7 +1066,7 @@ body[data-state='run'] #shade {
     bottom: -15px;
   }
 }
-/* All fifteen worlds remain reachable without a sideways scroll. */
+/* All sixteen worlds remain reachable without a sideways scroll. */
 @media (max-height: 700px), (max-width: 700px) {
   #atlas {
     padding: 10px 15px;
@@ -1095,7 +1095,7 @@ body[data-state='run'] #shade {
     margin: 0;
   }
   #cards {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 6px;
     margin: 9px 0 0;
   }

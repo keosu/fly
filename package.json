@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Neon Rush",
   "scripts": {
-    "test": "node --test tools/game.test.js tools/levels.test.js tools/tilt.test.js",
+    "test": "node --test tools/game.test.js tools/levels.test.js tools/tilt.test.js tools/surf.test.js",
     "start": "node server.js",
     "test:pad": "node tools/pad-test.js",
     "test:browser": "node tools/play.js",
